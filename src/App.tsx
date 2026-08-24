@@ -56,6 +56,7 @@ import ObservationDialog from '@/observations/ObservationDialog'
 import { supabase } from '@/lib/supabase'
 import PublicReportsLayer from '@/layers/PublicReportsLayer'
 import WelcomeGuide, { hasCompletedOnboarding } from '@/onboarding/WelcomeGuide'
+import { PublicReport } from '@/observations/observationTypes'
 
 export const POPUP_CONTAINER_ID = 'popup-container'
 export const SIDEBAR_CONTENT_ID = 'sidebar-content'
@@ -77,6 +78,7 @@ export default function App() {
     const [publicReportsRefreshKey, setPublicReportsRefreshKey] = useState(0)
     const [demoMode, setDemoMode] = useState(false)
     const [guideOpen, setGuideOpen] = useState(false)
+    const [publicReports, setPublicReports] = useState<PublicReport[]>([])
 
     const map = getMap()
 
@@ -85,6 +87,7 @@ export default function App() {
     }, [])
 
     const closeGuide = useCallback(() => setGuideOpen(false), [])
+    const handlePublicReportsChange = useCallback((reports: PublicReport[]) => setPublicReports(reports), [])
     const enterDemo = useCallback(() => {
         setDemoMode(true)
         setShowLanding(false)
@@ -93,6 +96,12 @@ export default function App() {
         setDemoMode(false)
         setShowLanding(false)
     }, [])
+
+    useEffect(() => {
+        if (showLanding) return
+        const frame = window.requestAnimationFrame(() => map.updateSize())
+        return () => window.cancelAnimationFrame(frame)
+    }, [map, showLanding])
 
     useEffect(() => {
         const onSettingsChanged = () => setSettings(getSettingsStore().state)
@@ -172,8 +181,8 @@ export default function App() {
     const isSmallScreen = useMediaQuery({ query: '(max-width: 56rem)' })
     return (
         <SettingsContext.Provider value={settings}>
-            <div className={`${styles.appWrapper} ${showLanding ? styles.landingMode : styles.mapMode}`}>
-                {showLanding ? (
+            <div className={styles.appShell}>
+                <div className={styles.landingMode} hidden={!showLanding}>
                     <div className="landingViewport">
                         <LandingPage
                             onEnterMap={enterLiveMap}
@@ -182,7 +191,8 @@ export default function App() {
                             onOpenGuide={() => setGuideOpen(true)}
                         />
                     </div>
-                ) : (
+                </div>
+                <div className={`${styles.appWrapper} ${styles.mapMode}`} hidden={showLanding}>
                     <>
                         <button
                             type="button"
@@ -203,10 +213,11 @@ export default function App() {
                         />
                         <PublicReportsLayer
                             map={map}
-                            enabled={!showLanding}
+                            enabled
                             refreshKey={publicReportsRefreshKey}
                             demoMode={demoMode}
                             onExitDemo={() => setDemoMode(false)}
+                            onReportsChange={handlePublicReportsChange}
                         />
                         <ContextMenu map={map} route={route} queryPoints={query.queryPoints} />
                         {isSmallScreen ? (
@@ -219,6 +230,7 @@ export default function App() {
                                 encodedValues={info.encoded_values}
                                 drawAreas={settings.drawAreasEnabled}
                                 currentLocation={currentLocation}
+                                communityReports={publicReports}
                                 pathDisplayMode={pathDisplayMode}
                                 onCyclePathDisplay={() =>
                                     setPathDisplayMode(m =>
@@ -236,6 +248,7 @@ export default function App() {
                                 encodedValues={info.encoded_values}
                                 drawAreas={settings.drawAreasEnabled}
                                 currentLocation={currentLocation}
+                                communityReports={publicReports}
                                 pathDisplayMode={pathDisplayMode}
                                 onCyclePathDisplay={() =>
                                     setPathDisplayMode(m =>
@@ -245,7 +258,7 @@ export default function App() {
                             />
                         )}
                     </>
-                )}
+                </div>
                 <ObservationDialog
                     open={showObservationDialog}
                     passwordRecovery={passwordRecovery}
@@ -298,6 +311,7 @@ interface LayoutProps {
     map: Map
     mapOptions: MapOptionsStoreState
     currentLocation: CurrentLocationStoreState
+    communityReports: PublicReport[]
     error: ErrorStoreState
     encodedValues: object[]
     drawAreas: boolean
@@ -314,6 +328,7 @@ function LargeScreenLayout({
     encodedValues,
     drawAreas,
     currentLocation,
+    communityReports,
     pathDisplayMode,
     onCyclePathDisplay,
 }: LayoutProps) {
@@ -370,6 +385,7 @@ function LargeScreenLayout({
                             selectedPath={route.selectedPath}
                             currentRequest={query.currentRequest}
                             profile={query.routingProfile.name}
+                            communityReports={communityReports}
                         />
                         <div>
                             <PoweredBy />
@@ -450,6 +466,7 @@ function SmallScreenLayout({
     encodedValues,
     drawAreas,
     currentLocation,
+    communityReports,
     pathDisplayMode,
     onCyclePathDisplay,
 }: LayoutProps) {
@@ -525,6 +542,7 @@ function SmallScreenLayout({
                         selectedPath={route.selectedPath}
                         currentRequest={query.currentRequest}
                         profile={query.routingProfile.name}
+                        communityReports={communityReports}
                         inclineOnMap={inclineOnMap}
                     />
                     <PoweredBy />

@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom'
 import { getMyReportResponse, listPublicReports, respondToReport } from '@/observations/observationService'
 import { PublicReport, ReportResponse } from '@/observations/observationTypes'
 import { modelReportConfidence, summarizeRecentConditions } from '@/observations/reportIntelligence'
+import { analyzeReportTrends } from '@/observations/phaseTwoIntelligence'
 import { focusPublicReports } from './PublicReportsFocus'
 import { filterPublicReports, getPublicReportCategoryOptions, PublicReportTimeFilter } from './PublicReportsFilters'
 import styles from './PublicReportsLayer.module.css'
@@ -23,6 +24,7 @@ interface PublicReportsLayerProps {
     refreshKey: number
     demoMode?: boolean
     onExitDemo?: () => void
+    onReportsChange?: (reports: PublicReport[]) => void
 }
 
 const markerStyle = new Style({
@@ -77,6 +79,7 @@ export default function PublicReportsLayer({
     refreshKey,
     demoMode = false,
     onExitDemo,
+    onReportsChange,
 }: PublicReportsLayerProps) {
     const [reports, setReports] = useState<PublicReport[]>([])
     const [selected, setSelected] = useState<PublicReport | null>(null)
@@ -131,6 +134,7 @@ export default function PublicReportsLayer({
     const categoryOptions = useMemo(() => getPublicReportCategoryOptions(reports), [reports])
     const activeFilterCount = Number(Boolean(categorySlug)) + Number(Boolean(timeOfDay))
     const conditionsSummary = useMemo(() => summarizeRecentConditions(filteredReports), [filteredReports])
+    const trendAnalysis = useMemo(() => analyzeReportTrends(filteredReports), [filteredReports])
     const selectedConfidence = useMemo(() => (selected ? modelReportConfidence(selected) : null), [selected])
     const [hasFocusedDemo, setHasFocusedDemo] = useState(false)
 
@@ -156,6 +160,7 @@ export default function PublicReportsLayer({
             .then(publicReports => {
                 if (!active) return
                 setReports(publicReports)
+                onReportsChange?.(publicReports)
                 setLoadState('ready')
                 setSelected(current =>
                     current ? (publicReports.find(report => report.id === current.id) ?? null) : null,
@@ -164,6 +169,7 @@ export default function PublicReportsLayer({
             .catch(loadError => {
                 if (!active) return
                 setReports([])
+                onReportsChange?.([])
                 setLoadState('error')
                 console.error(loadError instanceof Error ? loadError.message : 'Unable to load public observations.')
             })
@@ -171,7 +177,7 @@ export default function PublicReportsLayer({
         return () => {
             active = false
         }
-    }, [demoMode, enabled, refreshKey])
+    }, [demoMode, enabled, onReportsChange, refreshKey])
 
     useEffect(() => {
         if (!demoMode) setHasFocusedDemo(false)
@@ -349,6 +355,16 @@ export default function PublicReportsLayer({
                             <div className={styles.conditionsSummary} role="status">
                                 <strong>Recent conditions</strong>
                                 <p>{conditionsSummary}</p>
+                                <p className={styles.trendLine}>
+                                    <span aria-hidden="true">
+                                        {trendAnalysis.direction === 'rising'
+                                            ? '↗'
+                                            : trendAnalysis.direction === 'falling'
+                                              ? '↘'
+                                              : '→'}
+                                    </span>{' '}
+                                    {trendAnalysis.summary}
+                                </p>
                                 <small>Generated from active, approved public observations in this view.</small>
                             </div>
                         </div>

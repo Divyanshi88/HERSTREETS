@@ -8,6 +8,7 @@ import type {
     ModerationStatus,
 } from './moderationTypes'
 import { MODERATION_REASON_OPTIONS } from './moderationTypes'
+import { detectSuspiciousReportSignals } from '@/observations/phaseTwoIntelligence'
 import styles from './ModerationPanel.module.css'
 
 interface ModerationPanelProps {
@@ -294,6 +295,7 @@ export default function ModerationPanel({ open, onClose }: ModerationPanelProps)
                             const expired = new Date(report.expiresAt).getTime() <= Date.now()
                             const cardDraft = draft?.reportId === report.id ? draft : null
                             const historyOpen = openHistoryId === report.id
+                            const reviewSignals = detectSuspiciousReportSignals(report, reports)
                             return (
                                 <li className={styles.reportCard} key={report.id}>
                                     <div className={styles.reportHeading}>
@@ -324,6 +326,19 @@ export default function ModerationPanel({ open, onClose }: ModerationPanelProps)
                                     ) : (
                                         <p className={styles.noComment}>No public note supplied.</p>
                                     )}
+                                    {reviewSignals.length > 0 ? (
+                                        <aside className={styles.reviewSignals} aria-label="Automated review signals">
+                                            <strong>Review signals · not an automatic decision</strong>
+                                            <ul>
+                                                {reviewSignals.map(signal => (
+                                                    <li key={signal.code} className={styles[signal.severity]}>
+                                                        <span>{signal.label}</span>
+                                                        <small>{signal.detail}</small>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </aside>
+                                    ) : null}
                                     <dl className={styles.facts}>
                                         <div>
                                             <dt>Observed</dt>

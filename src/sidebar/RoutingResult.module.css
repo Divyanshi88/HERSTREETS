@@ -1,3 +1,46 @@
+.communityScore {
+    margin: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid #d7b5d7;
+    border-radius: 0.75rem;
+    background: #f7eef7;
+    color: #542c4c;
+}
+
+.communityScore div,
+.communityScore span,
+.communityScore strong,
+.communityScore small {
+    display: block;
+}
+
+.communityScore span {
+    color: #9d2d50;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.communityScore strong {
+    margin-top: 0.2rem;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1rem;
+}
+
+.communityScore p {
+    margin: 0.45rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+.communityScore small {
+    margin-top: 0.35rem;
+    color: #765d70;
+    font-size: 0.65rem;
+    line-height: 1.35;
+}
+
 .resultRow {
     border-bottom: 1px lightgray solid;
 }

@@ -261,6 +261,53 @@
     font-size: 0.82rem;
     line-height: 1.45;
 }
+
+.reviewSignals {
+    margin-top: 0.8rem;
+    padding: 0.75rem;
+    border: 1px solid #d7b5d7;
+    border-radius: 0.7rem;
+    background: #f7eef7;
+    color: #542c4c;
+}
+
+.reviewSignals > strong {
+    font-size: 0.75rem;
+}
+
+.reviewSignals ul {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.reviewSignals li {
+    padding-left: 0.6rem;
+    border-left: 3px solid #9b6b92;
+}
+
+.reviewSignals li.high {
+    border-left-color: #c63d64;
+}
+
+.reviewSignals span,
+.reviewSignals small {
+    display: block;
+}
+
+.reviewSignals span {
+    font-size: 0.74rem;
+    font-weight: 800;
+}
+
+.reviewSignals small {
+    margin-top: 0.1rem;
+    color: #765d70;
+    font-size: 0.68rem;
+    line-height: 1.4;
+}
 .noComment {
     color: #8b747d;
     font-style: italic;

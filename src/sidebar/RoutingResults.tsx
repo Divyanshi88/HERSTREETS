@@ -2,7 +2,7 @@ import { Instruction, Path, RoutingResultInfo } from '@/api/graphhopper'
 import { CurrentRequest, RequestState, SubRequest } from '@/stores/QueryStore'
 import styles from './RoutingResult.module.css'
 import statsStyles from './RouteStats.module.css'
-import { ReactNode, useContext, useEffect, useState } from 'react'
+import { ReactNode, useContext, useEffect, useMemo, useState } from 'react'
 import Dispatcher from '@/stores/Dispatcher'
 import { PathDetailsElevationSelected, SetBBox, SetSelectedPath } from '@/actions/Actions'
 import { metersToShortText, metersToText, metersToTextForFile, milliSecondsToText } from '@/Converters'
@@ -32,6 +32,8 @@ import DangerousIcon from '@/sidebar/routeHints/warn_report.svg'
 import { Bbox } from '@/api/graphhopper'
 import { SettingsContext } from '@/contexts/SettingsContext'
 import { Settings } from '@/stores/SettingsStore'
+import { PublicReport } from '@/observations/observationTypes'
+import { scoreRouteFromCommunityReports } from '@/observations/phaseTwoIntelligence'
 
 let persistedElevationMounted = false
 
@@ -42,20 +44,39 @@ export interface RoutingResultsProps {
     currentRequest: CurrentRequest
     profile: string
     inclineOnMap?: boolean
+    communityReports: PublicReport[]
 }
 
 export default function RoutingResults(props: RoutingResultsProps) {
     const [isExpanded, setExpanded] = useState(false)
+    const communityScore = useMemo(
+        () => scoreRouteFromCommunityReports(props.selectedPath.points.coordinates, props.communityReports),
+        [props.communityReports, props.selectedPath.points.coordinates],
+    )
     // for landscape orientation there is no need that there is space for the map under the 3 alternatives and so the max-height is smaller for short screen
     const isShortScreen = useMediaQuery({
         query: '(max-height: 45rem) and (orientation: landscape), (max-height: 70rem) and (orientation: portrait)',
     })
     return (
-        <ul>
-            {isShortScreen
-                ? createSingletonListContent(props, isExpanded, setExpanded)
-                : createListContent(props, isExpanded, setExpanded)}
-        </ul>
+        <>
+            {props.selectedPath.points.coordinates.length > 0 ? (
+                <section className={styles.communityScore} aria-label="Community route evidence">
+                    <div>
+                        <span>Community route evidence</span>
+                        <strong>
+                            {communityScore.label} · {communityScore.score}/100
+                        </strong>
+                    </div>
+                    <p>{communityScore.explanation}</p>
+                    <small>Based on active public observations near the route—not a safety guarantee.</small>
+                </section>
+            ) : null}
+            <ul>
+                {isShortScreen
+                    ? createSingletonListContent(props, isExpanded, setExpanded)
+                    : createListContent(props, isExpanded, setExpanded)}
+            </ul>
+        </>
     )
 }
 
