@@ -324,6 +324,21 @@ describe('QueryStore', () => {
             expect(state.routingProfile).toEqual(expectedProfile)
             expect(routingRequestWasIssued).toBeTruthy()
         })
+        it('prefers the foot profile for a new session even when it is not first', () => {
+            const store = new QueryStore(new ApiMock(() => {}))
+            const state = store.reduce(
+                store.state,
+                new InfoReceived({
+                    profiles: [{ name: 'car' }, { name: 'foot' }, { name: 'bike' }],
+                    elevation: false,
+                    version: '',
+                    bbox: [0, 0, 0, 0],
+                    encoded_values: [],
+                }),
+            )
+
+            expect(state.routingProfile.name).toBe('foot')
+        })
     })
     describe('SetVehicleProfile action', () => {
         it('should set the routing profile (surprise!)', () => {

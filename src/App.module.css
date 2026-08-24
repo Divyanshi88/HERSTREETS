@@ -157,13 +157,14 @@
     position: relative;
     right: auto;
     top: auto;
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
     padding: 4px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    border: 0;
 }
 
 .inclineButton svg {
@@ -203,8 +204,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    width: 44px;
+    height: 44px;
     border: 1px solid #ccc;
     border-radius: 4px;
     background: white;
@@ -260,18 +261,35 @@
 .smallScreenFooterHandle {
     display: flex;
     justify-content: center;
-    padding: 6px 0 2px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 0;
     cursor: pointer;
     border-top: 1px solid #e0e0e0;
+    border-inline: 0;
+    border-bottom: 0;
+    background: #fffaf7;
 }
 
 .collapsedFooter {
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: 100%;
+    min-height: 52px;
     padding: 6px 16px;
     cursor: pointer;
     border-top: 1px solid #e0e0e0;
+    border-inline: 0;
+    border-bottom: 0;
+    background: #fffaf7;
+    color: #4c2340;
+}
+
+.smallScreenFooterHandle:focus-visible,
+.collapsedFooter:focus-visible {
+    outline: 3px solid rgba(239, 84, 124, 0.38);
+    outline-offset: -3px;
 }
 
 .handleBar {
@@ -377,11 +395,30 @@
 
     color: lightgray !important; /* unsure why !important is necessary here but not in ErrorMessage.module.css for same <Cross/> */
 
-    height: 15px;
-    width: 15px;
+    height: 44px;
+    width: 44px;
 
-    right: 7px;
-    top: 6px;
+    right: 4px;
+    top: 4px;
+}
+
+.sidebarOpenButton {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.mapMode .customZoom :global(button) {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+}
+
+@media (max-height: 36rem) and (max-width: 56rem) {
+    .smallScreenFooter {
+        max-height: min(40vh, 14rem);
+    }
 }
 
 .sidebarCloseButton svg {

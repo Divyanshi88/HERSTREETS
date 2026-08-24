@@ -82,6 +82,12 @@
     position: absolute;
     top: 10px;
     right: 1px;
+    width: 44px;
+    height: 44px;
+    padding: 5px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
 }
 
 .btnOpenContainer {
@@ -93,6 +99,20 @@
     border: 1px black solid;
     margin: 0.5rem;
     border-radius: 0.2rem;
+    width: calc(100% - 1rem);
+    min-width: 0;
+    min-height: 44px;
+    box-sizing: border-box;
+    background: #fffaf7;
+    color: #4c2340;
+    text-align: left;
+    cursor: pointer;
+}
+
+.btnOpenContainer:focus-visible,
+.btnCloseInputs:focus-visible {
+    outline: 3px solid rgba(239, 84, 124, 0.38);
+    outline-offset: 2px;
 }
 
 /* address often too wide and we need to truncate */
@@ -109,5 +129,5 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    width: 34px;
+    width: 44px;
 }

@@ -34,6 +34,7 @@ import { SettingsContext } from '@/contexts/SettingsContext'
 import { Settings } from '@/stores/SettingsStore'
 import { PublicReport } from '@/observations/observationTypes'
 import RouteEvidenceExplanation from './RouteEvidenceExplanation'
+import RouteComparison from './RouteComparison'
 
 let persistedElevationMounted = false
 
@@ -50,23 +51,21 @@ export interface RoutingResultsProps {
 
 export default function RoutingResults(props: RoutingResultsProps) {
     const [isExpanded, setExpanded] = useState(false)
-    // for landscape orientation there is no need that there is space for the map under the 3 alternatives and so the max-height is smaller for short screen
-    const isShortScreen = useMediaQuery({
-        query: '(max-height: 45rem) and (orientation: landscape), (max-height: 70rem) and (orientation: portrait)',
-    })
     return (
         <>
+            <RouteComparison
+                paths={props.paths}
+                selectedPath={props.selectedPath}
+                reports={props.communityReports}
+                profile={props.profile}
+            />
             <RouteEvidenceExplanation
                 selectedPath={props.selectedPath}
                 paths={props.paths}
                 reports={props.communityReports}
                 source={props.evidenceSource}
             />
-            <ul>
-                {isShortScreen
-                    ? createSingletonListContent(props, isExpanded, setExpanded)
-                    : createListContent(props, isExpanded, setExpanded)}
-            </ul>
+            <ul>{createSingletonListContent(props, isExpanded, setExpanded)}</ul>
         </>
     )
 }

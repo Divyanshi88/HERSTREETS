@@ -32,7 +32,12 @@ export default function (props: MapOptionsStoreState) {
             {isOpen ? (
                 <Options storeState={props} notifyChanged={() => setIsOpen(false)} />
             ) : (
-                <PlainButton className={styles.layerButton} onClick={() => setIsOpen(true)}>
+                <PlainButton
+                    title="Choose map layer"
+                    aria-label="Choose map layer"
+                    className={styles.layerButton}
+                    onClick={() => setIsOpen(true)}
+                >
                     <LayerImg />
                 </PlainButton>
             )}

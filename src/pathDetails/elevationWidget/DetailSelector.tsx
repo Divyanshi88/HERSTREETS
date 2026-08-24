@@ -14,8 +14,9 @@ export default function DetailSelector({ details, selectedKey, onSelect, elevati
             onChange={e => onSelect(e.target.value || null)}
             style={{
                 fontSize: '13px',
-                height: 26,
-                padding: '0 4px',
+                height: 44,
+                minHeight: 44,
+                padding: '0 8px',
                 border: '1px solid #ccc',
                 borderRadius: 4,
                 background: 'transparent',

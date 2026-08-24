@@ -382,7 +382,12 @@ function LargeScreenLayout({
             {showSidebar ? (
                 <div className={styles.sidebar}>
                     <div className={styles.sidebarContent} id={SIDEBAR_CONTENT_ID}>
-                        <PlainButton onClick={() => setShowSidebar(false)} className={styles.sidebarCloseButton}>
+                        <PlainButton
+                            aria-label="Close route search"
+                            title="Close route search"
+                            onClick={() => setShowSidebar(false)}
+                            className={styles.sidebarCloseButton}
+                        >
                             <Cross />
                         </PlainButton>
                         <RoutingProfiles
@@ -420,7 +425,11 @@ function LargeScreenLayout({
                 </div>
             ) : (
                 <div className={styles.sidebarWhenClosed} onClick={() => setShowSidebar(true)}>
-                    <PlainButton className={styles.sidebarOpenButton}>
+                    <PlainButton
+                        aria-label="Open route search"
+                        title="Open route search"
+                        className={styles.sidebarOpenButton}
+                    >
                         <Menu />
                     </PlainButton>
                 </div>
@@ -430,12 +439,20 @@ function LargeScreenLayout({
                 <MapOptions {...mapOptions} />
                 <LocationButton currentLocation={currentLocation} />
                 {hasRoute && (
-                    <div
+                    <button
+                        type="button"
                         className={
                             styles.inclineButton +
                             (pathDisplayMode === 'incline' ? ' ' + styles.inclineButtonActive : '')
                         }
                         onClick={onCyclePathDisplay}
+                        aria-label={
+                            pathDisplayMode === 'normal'
+                                ? 'Show incline on map'
+                                : pathDisplayMode === 'incline'
+                                  ? 'Hide path'
+                                  : 'Show path'
+                        }
                         title={
                             pathDisplayMode === 'normal'
                                 ? 'Show incline on map'
@@ -445,7 +462,7 @@ function LargeScreenLayout({
                         }
                     >
                         <InclineIcon mode={pathDisplayMode} />
-                    </div>
+                    </button>
                 )}
             </div>
             <div className={styles.map}>
@@ -500,14 +517,15 @@ function SmallScreenLayout({
     const inclineOnMap = pathDisplayMode === 'incline'
     const hasPath = route.selectedPath.points.coordinates.length > 0
     const settings = useContext(SettingsContext)
+    const isVeryShortScreen = useMediaQuery({ query: '(max-height: 36rem)' })
 
     const [isFooterCollapsed, setIsFooterCollapsed] = useState(false)
     const footerRef = useRef<HTMLDivElement>(null)
 
-    // Auto-expand when new route arrives
+    // Keep the map useful on very short phones; taller screens can show the evidence sheet immediately.
     useEffect(() => {
-        if (hasPath) setIsFooterCollapsed(false)
-    }, [route.routingResult.paths])
+        if (hasPath) setIsFooterCollapsed(isVeryShortScreen)
+    }, [route.routingResult.paths, hasPath, isVeryShortScreen])
 
     return (
         <>
@@ -529,12 +547,20 @@ function SmallScreenLayout({
                     <MapOptions {...mapOptions} />
                     <LocationButton currentLocation={currentLocation} />
                     {hasPath && (
-                        <div
+                        <button
+                            type="button"
                             className={
                                 styles.inclineButton +
                                 (pathDisplayMode === 'incline' ? ' ' + styles.inclineButtonActive : '')
                             }
                             onClick={onCyclePathDisplay}
+                            aria-label={
+                                pathDisplayMode === 'normal'
+                                    ? 'Show incline on map'
+                                    : pathDisplayMode === 'incline'
+                                      ? 'Hide path'
+                                      : 'Show path'
+                            }
                             title={
                                 pathDisplayMode === 'normal'
                                     ? 'Show incline on map'
@@ -544,7 +570,7 @@ function SmallScreenLayout({
                             }
                         >
                             <InclineIcon mode={pathDisplayMode} />
-                        </div>
+                        </button>
                     )}
                 </div>
             </div>
@@ -559,9 +585,15 @@ function SmallScreenLayout({
                 )}
                 <div style={{ display: hasPath && isFooterCollapsed ? 'none' : undefined }}>
                     {hasPath && (
-                        <div className={styles.smallScreenFooterHandle} onClick={() => setIsFooterCollapsed(true)}>
+                        <button
+                            type="button"
+                            className={styles.smallScreenFooterHandle}
+                            aria-label="Collapse route comparison"
+                            aria-expanded="true"
+                            onClick={() => setIsFooterCollapsed(true)}
+                        >
                             <div className={styles.handleBar} />
-                        </div>
+                        </button>
                     )}
                     <RoutingResults
                         info={route.routingResult.info}
@@ -580,7 +612,7 @@ function SmallScreenLayout({
     )
 }
 
-function CollapsedFooter({
+export function CollapsedFooter({
     path,
     showDistanceInMiles,
     onClick,
@@ -590,7 +622,13 @@ function CollapsedFooter({
     onClick: () => void
 }) {
     return (
-        <div className={styles.collapsedFooter} onClick={onClick}>
+        <button
+            type="button"
+            className={styles.collapsedFooter}
+            aria-label={`Expand route comparison, ${milliSecondsToText(path.time)}, ${metersToText(path.distance, showDistanceInMiles)}`}
+            aria-expanded="false"
+            onClick={onClick}
+        >
             <div className={styles.handleBar} />
             <div className={styles.collapsedFooterSummary}>
                 <span className={styles.collapsedFooterTime}>{milliSecondsToText(path.time)}</span>
@@ -599,6 +637,6 @@ function CollapsedFooter({
                     {metersToText(path.distance, showDistanceInMiles)}
                 </span>
             </div>
-        </div>
+        </button>
     )
 }

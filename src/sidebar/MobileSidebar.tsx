@@ -18,6 +18,7 @@ import { tr } from '@/translation/Translation'
 import Chevron from '@/sidebar/search/routingProfiles/chevron.svg'
 import { findIcon } from '@/sidebar/search/routingProfiles/profileIcons'
 import { RoutingProfile } from '@/api/graphhopper'
+import { profileLabel } from '@/sidebar/search/routingProfiles/RoutingProfiles'
 
 type MobileSidebarProps = {
     query: QueryStoreState
@@ -65,9 +66,15 @@ export default function ({ query, route, error, encodedValues, drawAreas, map }:
                     />
                 ) : (
                     <div className={styles.btnCloseContainer}>
-                        <div className={styles.btnCloseInputs} onClick={() => setIsSmallSearchView(true)}>
+                        <button
+                            type="button"
+                            className={styles.btnCloseInputs}
+                            aria-label="Collapse route search and travel modes"
+                            aria-expanded="true"
+                            onClick={() => setIsSmallSearchView(true)}
+                        >
                             <CloseInputsIcon />
-                        </div>
+                        </button>
                         <RoutingProfiles
                             routingProfiles={query.profiles}
                             selectedProfile={query.routingProfile}
@@ -98,14 +105,20 @@ function hasResult(route: RouteStoreState) {
     return route.routingResult.paths.length > 0
 }
 
-function SmallSearchView(props: { points: QueryPoint[]; selectedProfile: RoutingProfile; onClick: () => void }) {
+export function SmallSearchView(props: { points: QueryPoint[]; selectedProfile: RoutingProfile; onClick: () => void }) {
     const from = props.points[0]
     const to = props.points[props.points.length - 1]
     const isSmallHeight = useMediaQuery({ query: '(max-height: 36rem)' })
     const iconElement = React.createElement(findIcon(props.selectedProfile.name))
 
     return (
-        <div className={styles.btnOpenContainer} onClick={props.onClick}>
+        <button
+            type="button"
+            className={styles.btnOpenContainer}
+            aria-label={`${profileLabel(props.selectedProfile.name)} selected — edit route and modes`}
+            aria-expanded="false"
+            onClick={props.onClick}
+        >
             <div className={styles.profile}>{iconElement}</div>
             <div className={styles.mapView}>
                 {!isSmallHeight && <SmallQueryPoint text={from.queryText} color={from.color} position={from.type} />}
@@ -115,7 +128,7 @@ function SmallSearchView(props: { points: QueryPoint[]; selectedProfile: Routing
             <div className={styles.btnOpenInputs}>
                 <OpenInputsIcon />
             </div>
-        </div>
+        </button>
     )
 }
 

@@ -5,8 +5,10 @@
     background-color: red;
 
     padding: 4px;
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    cursor: pointer;
 }
 
 .locationOnOff svg {

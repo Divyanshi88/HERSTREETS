@@ -10,7 +10,9 @@ import { CurrentLocationStoreState } from '@/stores/CurrentLocationStore'
 
 export default function LocationButton(props: { currentLocation: CurrentLocationStoreState }) {
     return (
-        <div
+        <button
+            type="button"
+            aria-label="Use current location"
             className={styles.locationOnOff}
             onClick={() => {
                 if (props.currentLocation.enabled && !props.currentLocation.syncView && !props.currentLocation.error) {
@@ -31,6 +33,6 @@ export default function LocationButton(props: { currentLocation: CurrentLocation
                 if (props.currentLocation.coordinate != null) return <LocationOn />
                 return <LocationSearching />
             })()}
-        </div>
+        </button>
     )
 }
