@@ -19,22 +19,22 @@ describe('WelcomeGuide', () => {
         container.remove()
     })
 
-    it('navigates all four steps and persists completion', () => {
+    it('navigates all five steps and persists completion', () => {
         const onClose = jest.fn()
         act(() => root.render(<WelcomeGuide open onClose={onClose} />))
 
-        expect(container.textContent).toContain('1 of 4')
+        expect(container.textContent).toContain('1 of 5')
         expect(container.textContent).toContain('See what a place feels like')
 
-        for (let step = 0; step < 3; step += 1) {
+        for (let step = 0; step < 4; step += 1) {
             const next = Array.from(container.querySelectorAll('button')).find(button =>
                 button.textContent?.includes('Next'),
             )
             act(() => next?.click())
         }
 
-        expect(container.textContent).toContain('4 of 4')
-        expect(container.textContent).toContain('Compare or contribute')
+        expect(container.textContent).toContain('5 of 5')
+        expect(container.textContent).toContain('See what an insight can—and cannot—say')
         const finish = Array.from(container.querySelectorAll('button')).find(button =>
             button.textContent?.includes('Finish'),
         )

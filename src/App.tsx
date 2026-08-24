@@ -57,6 +57,7 @@ import { supabase } from '@/lib/supabase'
 import PublicReportsLayer from '@/layers/PublicReportsLayer'
 import WelcomeGuide, { hasCompletedOnboarding } from '@/onboarding/WelcomeGuide'
 import { PublicReport } from '@/observations/observationTypes'
+import StreetImageDemo from '@/observations/StreetImageDemo'
 
 export const POPUP_CONTAINER_ID = 'popup-container'
 export const SIDEBAR_CONTENT_ID = 'sidebar-content'
@@ -79,6 +80,7 @@ export default function App() {
     const [demoMode, setDemoMode] = useState(false)
     const [guideOpen, setGuideOpen] = useState(false)
     const [publicReports, setPublicReports] = useState<PublicReport[]>([])
+    const [streetImageDemoOpen, setStreetImageDemoOpen] = useState(false)
 
     const map = getMap()
 
@@ -89,12 +91,18 @@ export default function App() {
     const closeGuide = useCallback(() => setGuideOpen(false), [])
     const handlePublicReportsChange = useCallback((reports: PublicReport[]) => setPublicReports(reports), [])
     const enterDemo = useCallback(() => {
+        setPublicReports([])
         setDemoMode(true)
         setShowLanding(false)
     }, [])
     const enterLiveMap = useCallback(() => {
+        setPublicReports([])
         setDemoMode(false)
         setShowLanding(false)
+    }, [])
+    const exitDemo = useCallback(() => {
+        setPublicReports([])
+        setDemoMode(false)
     }, [])
 
     useEffect(() => {
@@ -198,6 +206,7 @@ export default function App() {
                             type="button"
                             className={styles.returnLandingButton}
                             onClick={() => {
+                                setPublicReports([])
                                 setDemoMode(false)
                                 setShowLanding(true)
                             }}
@@ -216,7 +225,7 @@ export default function App() {
                             enabled
                             refreshKey={publicReportsRefreshKey}
                             demoMode={demoMode}
-                            onExitDemo={() => setDemoMode(false)}
+                            onExitDemo={exitDemo}
                             onReportsChange={handlePublicReportsChange}
                         />
                         <ContextMenu map={map} route={route} queryPoints={query.queryPoints} />
@@ -231,6 +240,7 @@ export default function App() {
                                 drawAreas={settings.drawAreasEnabled}
                                 currentLocation={currentLocation}
                                 communityReports={publicReports}
+                                evidenceSource={demoMode ? 'demo' : 'community'}
                                 pathDisplayMode={pathDisplayMode}
                                 onCyclePathDisplay={() =>
                                     setPathDisplayMode(m =>
@@ -249,6 +259,7 @@ export default function App() {
                                 drawAreas={settings.drawAreasEnabled}
                                 currentLocation={currentLocation}
                                 communityReports={publicReports}
+                                evidenceSource={demoMode ? 'demo' : 'community'}
                                 pathDisplayMode={pathDisplayMode}
                                 onCyclePathDisplay={() =>
                                     setPathDisplayMode(m =>
@@ -269,11 +280,23 @@ export default function App() {
                     }}
                 />
                 {!showLanding ? (
-                    <button type="button" className={styles.guideButton} onClick={() => setGuideOpen(true)}>
-                        <span aria-hidden="true">?</span> Guide
-                    </button>
+                    <div className={styles.learningActions}>
+                        {demoMode ? (
+                            <button
+                                type="button"
+                                className={styles.imageDemoButton}
+                                onClick={() => setStreetImageDemoOpen(true)}
+                            >
+                                <span aria-hidden="true">✦</span> Image demo
+                            </button>
+                        ) : null}
+                        <button type="button" className={styles.guideButton} onClick={() => setGuideOpen(true)}>
+                            <span aria-hidden="true">?</span> Guide
+                        </button>
+                    </div>
                 ) : null}
                 <WelcomeGuide open={guideOpen} onClose={closeGuide} />
+                <StreetImageDemo open={streetImageDemoOpen} onClose={() => setStreetImageDemoOpen(false)} />
             </div>
         </SettingsContext.Provider>
     )
@@ -312,6 +335,7 @@ interface LayoutProps {
     mapOptions: MapOptionsStoreState
     currentLocation: CurrentLocationStoreState
     communityReports: PublicReport[]
+    evidenceSource: 'demo' | 'community'
     error: ErrorStoreState
     encodedValues: object[]
     drawAreas: boolean
@@ -329,6 +353,7 @@ function LargeScreenLayout({
     drawAreas,
     currentLocation,
     communityReports,
+    evidenceSource,
     pathDisplayMode,
     onCyclePathDisplay,
 }: LayoutProps) {
@@ -386,6 +411,7 @@ function LargeScreenLayout({
                             currentRequest={query.currentRequest}
                             profile={query.routingProfile.name}
                             communityReports={communityReports}
+                            evidenceSource={evidenceSource}
                         />
                         <div>
                             <PoweredBy />
@@ -467,6 +493,7 @@ function SmallScreenLayout({
     drawAreas,
     currentLocation,
     communityReports,
+    evidenceSource,
     pathDisplayMode,
     onCyclePathDisplay,
 }: LayoutProps) {
@@ -543,6 +570,7 @@ function SmallScreenLayout({
                         currentRequest={query.currentRequest}
                         profile={query.routingProfile.name}
                         communityReports={communityReports}
+                        evidenceSource={evidenceSource}
                         inclineOnMap={inclineOnMap}
                     />
                     <PoweredBy />

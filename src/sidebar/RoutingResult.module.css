@@ -7,11 +7,87 @@
     color: #542c4c;
 }
 
+.communityScoreHeader {
+    display: flex !important;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.7rem;
+}
+
+.communityScoreHeader > div {
+    min-width: 0;
+}
+
+.communityScoreHeader em {
+    flex: 0 0 auto;
+    padding: 0.2rem 0.35rem;
+    border: 1px solid #d7b5d7;
+    background: #fffaf2;
+    color: #765d70;
+    font-size: 0.62rem;
+    font-style: normal;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.selectedRouteCue {
+    display: block;
+    margin-top: 0.25rem;
+    color: #765d70;
+    font-size: 0.68rem;
+    font-weight: 800;
+}
+
 .communityScore div,
 .communityScore span,
 .communityScore strong,
 .communityScore small {
     display: block;
+}
+
+.explanationToggle {
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    margin-top: 0.35rem;
+    padding: 0.45rem 0;
+    border: 0;
+    background: transparent;
+    color: #9d2d50;
+    font-weight: 800;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.explanationToggle:focus-visible {
+    outline: 3px solid #ef8cac;
+    outline-offset: 2px;
+}
+
+.evidenceDetails {
+    margin-top: 0.25rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed #d7b5d7;
+}
+
+.evidenceDetails .evidenceLabel {
+    margin: 0;
+    color: #9d2d50;
+    font-size: 0.65rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.evidenceDetails ul {
+    margin: 0.45rem 0 0.5rem;
+    padding-left: 1.1rem;
+}
+
+.evidenceDetails li {
+    margin-top: 0.25rem;
+    font-size: 0.72rem;
+    line-height: 1.4;
 }
 
 .communityScore span {

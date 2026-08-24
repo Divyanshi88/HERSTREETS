@@ -33,6 +33,12 @@ const steps = [
         title: 'Compare or contribute',
         body: 'Compare routes using what matters to you, or sign in to share a real observation that may help someone else.',
     },
+    {
+        icon: '◎',
+        eyebrow: 'Question the evidence',
+        title: 'See what an insight can—and cannot—say',
+        body: 'Open “Why this route?” to see which public observations shaped a comparison. In Try demo, Image demo teaches how one fictional frame can describe visible features without assessing safety.',
+    },
 ]
 
 export function hasCompletedOnboarding(): boolean {

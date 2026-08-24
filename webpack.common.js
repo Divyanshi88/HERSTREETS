@@ -80,7 +80,7 @@ module.exports = {
                 type: 'asset',
             },
             {
-                test: /\.png$/i,
+                test: /\.(png|jpe?g)$/i,
                 type: 'asset',
             },
             {
