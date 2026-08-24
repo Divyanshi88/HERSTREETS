@@ -34,34 +34,16 @@
         serif;
 }
 .brandBlock {
-    display: flex;
-    align-items: center;
-    color: #ee557f;
     position: relative;
-}
-.brandName {
-    margin: 0;
-    font:
-        500 clamp(2.3rem, 4vw, 4rem) / 1 'Cormorant Garamond',
-        Georgia,
-        serif;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-}
-.brandFlourish {
-    font-size: 1.5rem;
-    margin-right: 0.25rem;
-    transform: translateY(0.65rem);
-}
-.brandFlower {
-    font-size: 1.5rem;
-    margin-left: 0.35rem;
 }
 .nav {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: clamp(1.1rem, 3vw, 3.6rem);
+}
+.mobileNav {
+    display: none;
 }
 .navButton,
 .primaryButton,
@@ -220,15 +202,17 @@
     font-size: 1.1rem;
 }
 .demoButton small {
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     font-weight: 600;
+    line-height: 1.35;
     color: #795462;
 }
 .privacyNote {
     margin: 0.55rem 0 0;
     color: #704052;
     text-align: center;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
 }
 .errorText {
     margin: 0.5rem 0 0;
@@ -280,7 +264,8 @@
     border-radius: 999px;
     color: #8b4c62;
     background: rgba(255, 250, 246, 0.9);
-    font-size: 0.63rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
     font-weight: 800;
     letter-spacing: 0.11em;
     text-transform: uppercase;
@@ -539,20 +524,100 @@
     .field input {
         font-size: 1rem;
     }
-    .brandName {
-        font-size: 2.5rem;
-    }
     .navButton:nth-child(2),
     .navButton:nth-child(3) {
         display: none;
     }
     .nav {
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
         gap: 0.6rem;
+        overflow: visible;
+        padding-bottom: 0;
+    }
+    .navButton,
+    .primaryButton,
+    .mobileNav summary,
+    .mobileNavMenu button {
+        min-height: 44px;
+        box-sizing: border-box;
+    }
+    .exploreButton {
+        order: 1;
+        width: 100%;
+        padding: 0.65rem 0.8rem;
+        border: 1px solid #e8cbd5;
+        border-radius: 0.7rem;
+    }
+    .mobileNav {
+        position: relative;
+        display: block;
+        order: 2;
+    }
+    .mobileNav summary {
+        display: grid;
+        width: 100%;
+        place-items: center;
+        padding: 0.65rem 0.8rem;
+        border: 1px solid #e8cbd5;
+        border-radius: 0.7rem;
+        background: #fffdf9;
+        color: #4c2340;
+        cursor: pointer;
+        font-size: 0.82rem;
+        font-weight: 800;
+        list-style: none;
+    }
+    .mobileNav summary::-webkit-details-marker {
+        display: none;
+    }
+    .mobileNav summary::after {
+        content: ' +';
+        color: #ef5b8c;
+    }
+    .mobileNav[open] summary::after {
+        content: ' −';
+    }
+    .mobileNavMenu {
+        position: absolute;
+        z-index: 10;
+        top: calc(100% + 0.35rem);
+        right: 0;
+        width: min(13rem, calc(100vw - 4rem));
+        padding: 0.35rem;
+        border: 1px solid #e8a4b8;
+        border-radius: 0.75rem;
+        background: #fffaf5;
+        box-shadow: 0 0.75rem 1.5rem rgba(76, 35, 64, 0.18);
+    }
+    .mobileNavMenu button {
+        width: 100%;
+        padding: 0.65rem 0.8rem;
+        border: 0;
+        background: transparent;
+        color: #4c2340;
+        text-align: left;
+        cursor: pointer;
+        font-weight: 700;
+    }
+    .mobileNavMenu button + button {
+        border-top: 1px solid #efd8df;
+    }
+    .mobileNav summary:focus-visible,
+    .mobileNavMenu button:focus-visible {
+        outline: 3px solid rgba(239, 85, 127, 0.32);
+        outline-offset: 2px;
     }
     .primaryButton {
+        grid-column: 1 / -1;
+        order: 3;
+        width: 100%;
         padding: 0.7rem 0.8rem;
         font-size: 0.78rem;
+    }
+    .nav > :not(button):not(details) {
+        grid-column: 1 / -1;
+        order: 4;
     }
     .headline {
         font-size: 3.6rem;

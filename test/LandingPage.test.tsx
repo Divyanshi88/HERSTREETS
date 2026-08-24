@@ -110,6 +110,34 @@ describe('LandingPage', () => {
         container.remove()
     })
 
+    it('keeps guide and community navigation available in the compact mobile menu', () => {
+        const onOpenGuide = jest.fn()
+        const container = document.createElement('div')
+        document.body.appendChild(container)
+        const root = createRoot(container)
+
+        act(() => {
+            root.render(
+                <LandingPage
+                    onEnterMap={() => undefined}
+                    onShareObservation={() => undefined}
+                    onTryDemo={() => undefined}
+                    onOpenGuide={onOpenGuide}
+                />,
+            )
+        })
+
+        const menu = container.querySelector('details')
+        expect(menu?.querySelector('summary')?.getAttribute('aria-label')).toBe('More landing links')
+        const links = Array.from(menu?.querySelectorAll('button') ?? [])
+        expect(links.map(button => button.textContent?.trim())).toEqual(['How it works', 'Community'])
+        act(() => links[0]?.click())
+        expect(onOpenGuide).toHaveBeenCalledTimes(1)
+
+        root.unmount()
+        container.remove()
+    })
+
     it('starts the fictional demo from the primary demo action', () => {
         const onTryDemo = jest.fn()
         const container = document.createElement('div')

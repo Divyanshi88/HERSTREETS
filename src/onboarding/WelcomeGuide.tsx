@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import styles from './WelcomeGuide.module.css'
+import HerStreetLogo from '@/brand/HerStreetLogo'
 
 export const ONBOARDING_STORAGE_KEY = 'herstreet:onboarding:v1'
 
@@ -117,7 +118,10 @@ export default function WelcomeGuide({ open, onClose }: WelcomeGuideProps) {
                 aria-describedby="welcome-guide-description"
             >
                 <header className={styles.header}>
-                    <p className={styles.brand}>✿ HerStreet guide</p>
+                    <div className={styles.brand}>
+                        <HerStreetLogo decorative compact />
+                        <span>Guide</span>
+                    </div>
                     <button
                         ref={closeButtonRef}
                         className={styles.close}

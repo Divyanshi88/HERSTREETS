@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">HerStreet Street Bloom mark</title>
+  <desc id="desc">Two curved route strokes bloom around a shared observation point.</desc>
+  <rect width="64" height="64" rx="14" fill="#FFF8F1"/>
+  <path d="M18 14c0 12 3 19 14 19s12 7 7 23" fill="none" stroke="#4C2340" stroke-width="6" stroke-linecap="round"/>
+  <path d="M46 14c0 12-3 19-14 19s-12 7-7 23" fill="none" stroke="#EF5B8C" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="32" cy="33" r="5" fill="#FFF8F1" stroke="#4C2340" stroke-width="3"/>
+</svg>

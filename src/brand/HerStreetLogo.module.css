@@ -1,0 +1,64 @@
+.logo {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.65rem;
+    color: #4c2340;
+}
+
+.mark {
+    width: clamp(2.75rem, 4vw, 3.75rem);
+    height: auto;
+    flex: 0 0 auto;
+}
+
+.paper {
+    fill: #fff8f1;
+}
+
+.plumRoute,
+.pinkRoute {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+}
+
+.plumRoute {
+    stroke: #4c2340;
+}
+
+.pinkRoute {
+    stroke: #ef5b8c;
+}
+
+.observation {
+    fill: #fff8f1;
+    stroke: #4c2340;
+    stroke-width: 3;
+}
+
+.wordmark {
+    font:
+        700 clamp(1.65rem, 3.4vw, 3rem) / 0.9 'Cormorant Garamond',
+        Georgia,
+        serif;
+    letter-spacing: 0.025em;
+    white-space: nowrap;
+}
+
+.wordmark span {
+    color: #ef5b8c;
+}
+
+.compact {
+    gap: 0.45rem;
+}
+
+.compact .mark {
+    width: 2rem;
+}
+
+.compact .wordmark {
+    font-size: 0.88rem;
+    letter-spacing: 0.11em;
+}

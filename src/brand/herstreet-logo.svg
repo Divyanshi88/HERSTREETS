@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" role="img" aria-labelledby="title desc">
+  <title id="title">HerStreet</title>
+  <desc id="desc">Street Bloom route mark with the HerStreet wordmark.</desc>
+  <g transform="translate(8 8)">
+    <rect width="80" height="80" rx="18" fill="#FFF8F1"/>
+    <path d="M22 16c0 15 4 24 18 24s15 9 9 29" fill="none" stroke="#4C2340" stroke-width="8" stroke-linecap="round"/>
+    <path d="M58 16c0 15-4 24-18 24s-15 9-9 29" fill="none" stroke="#EF5B8C" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="40" cy="40" r="6" fill="#FFF8F1" stroke="#4C2340" stroke-width="4"/>
+  </g>
+  <text x="112" y="63" fill="#4C2340" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="700" letter-spacing="1">HER<tspan fill="#EF5B8C">STREET</tspan></text>
+</svg>

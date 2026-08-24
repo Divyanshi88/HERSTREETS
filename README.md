@@ -1,372 +1,194 @@
-# HerStreet
+<p align="center">
+  <img src="./src/brand/herstreet-logo.svg" width="420" alt="HerStreet — Street Bloom route mark and wordmark" />
+</p>
 
-> Know how a place feels before you get there.
+<p align="center"><strong>A more thoughtful way home.</strong><br />Walking routes with transparent community context.</p>
 
-HerStreet is a community-powered urban comfort mapping platform designed to help women make more informed everyday travel decisions.
+<p align="center">
+  <a href="https://divyanshi88.github.io/HERSTREETS/"><strong>Open the live site</strong></a> · <a href="#quick-demo">Try the fictional demo</a>
+</p>
 
-Unlike traditional navigation applications that primarily recommend the fastest route, HerStreet aims to compare walking routes using practical factors such as lighting, street activity, transport access, pavement conditions, nearby essential services, and the freshness of community reports.
+<p align="center">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-4C2340" />
+  <img alt="React" src="https://img.shields.io/badge/React-19-EF5B8C" />
+  <img alt="License Apache 2.0" src="https://img.shields.io/badge/license-Apache--2.0-4C2340" />
+</p>
 
-## Project Status
+> The README describes the current repository. Walking-first work from `7e47b99` and this brand refresh are local until they are pushed and the GitHub Pages workflow completes; the live site may temporarily show the previous release.
+
+<p align="center">
+  <img src="./docs/images/herstreet-landing.webp" width="900" alt="HerStreet ivory and plum landing page with two walking-route fields and a fictional route preview" />
+</p>
+<p align="center"><em>The HerStreet landing experience. The route card on the right is explicitly an example preview, not live data.</em></p>
+
+HerStreet helps people compare walking alternatives using recent, public-safe community observations about lighting, street activity, transport, accessibility and obstacles. Its evidence is designed to be inspectable: people can see what shaped a comparison, how recent the inputs are and where information is limited.
+
+> **HerStreet shares observations—not safety guarantees.** A route score describes available community evidence. It cannot predict personal safety, replace judgment or substitute for emergency and official travel guidance.
+
+## What HerStreet does
 
-HerStreet is currently under development. Phase 1 establishes the branded, responsive landing experience and preserves the existing GraphHopper/OpenLayers routing flow. Community reporting and comfort scoring remain future phases.
-
-The first version is being designed as a small neighbourhood pilot. It will cover residential streets and nearby locations such as transport connections, healthcare facilities, petrol stations, places of worship, shops, and other frequently visited public places.
-
-The pilot area will remain approximate to protect the creator’s private location.
-
-## The Problem
-
-Traditional navigation applications can answer:
-
-- How long will a journey take?
-- What is the shortest route?
-- Where is the nearest shop or hospital?
-
-However, they usually cannot answer:
-
-- Is this street well lit in the evening?
-- Does the area remain active at night?
-- Are shops currently open along the route?
-- Is public transport easily available?
-- Is the pavement suitable for walking?
-- Is the available information recent and reliable?
-
-HerStreet aims to make this practical local knowledge visible.
-
-## Core Idea
-
-A user selects a destination, travel time, and personal comfort preferences. HerStreet then compares alternative walking routes.
-
-Possible route options may include:
-
-- Fastest route
-- More comfortable route
-- Most recently documented route
-
-Each recommendation will include both a comfort score and a data-confidence level.
-
-Example:
-
-- Comfort score: 82/100
-- Data confidence: Medium
-- Reason: Better lighting reports, active shops, and nearby transport access
-- Latest community verification: Four days ago
-
-HerStreet provides information, not a guarantee of personal safety.
-
-## Initial Report Categories
-
-### 1. Lighting and Visibility
-
-- Well lit
-- Partially lit
-- Poorly lit
-- Clear visibility
-- Obstructed visibility
-
-### 2. Street Activity
-
-- Busy
-- Moderately active
-- Quiet
-- Isolated
-- Shops or facilities currently open
-
-### 3. Transport Access
-
-- Airport access
-- Bus availability
-- Taxi or auto availability
-- Pickup and drop-off points
-- Walkable transport connections
-
-### 4. Essential Help Nearby
-
-- Hospital or clinic
-- Pharmacy
-- Staffed petrol station
-- Police or emergency facility
-
-### 5. Public and Community Places
-
-- Place of worship
-- Park
-- Public toilet
-- Seating or waiting area
-- Drinking water
-
-### 6. Walking Conditions
-
-- Good pavement
-- Broken or missing pavement
-- Difficult road crossing
-- Heavy traffic
-- Construction or obstruction
-- Stroller or wheelchair suitability
-
-## Planned MVP
-
-The first working version of HerStreet will allow users to:
-
-1. View an interactive map
-2. Search for a location
-3. Select a travel time
-4. Submit a condition report at a map location
-5. View recent community reports
-6. Filter reports by category
-7. View a comfort heat map
-8. Compare alternative walking routes
-9. See comfort and confidence scores
-10. Read an explanation of why a route was recommended
-
-## Planned Comfort Model
-
-HerStreet will initially use a transparent, rule-based scoring model rather than an unexplained machine-learning prediction.
-
-A report’s influence may depend on:
-
-- Report recency
-- Community agreement
-- Contributor reliability
-- Available supporting evidence
-- Time of day
-- Number of reports in the area
-
-Older reports will gradually lose influence so that outdated observations do not permanently define a location.
-
-The application will keep these values separate:
-
-- **Comfort score:** What recent observations suggest about the route
-- **Confidence score:** How much reliable data is available
-
-## Planned AI and Data Science
-
-Future development may include:
-
-- Community-report classification
-- Duplicate-report detection
-- Suspicious-report detection
-- Street-image analysis
-- Geospatial clustering
-- Time-series analysis
-- Report-confidence modelling
-- Route scoring
-- AI-generated route explanations
-- Summaries of recent local conditions
-
-AI-generated explanations must be grounded in available reports and geographic data. The system must not invent safety information.
-
-## Privacy and Responsible Design
-
-HerStreet is intended to support informed decisions while respecting user privacy.
-
-The project will follow these principles:
-
-- Never display a user’s live location publicly
-- Avoid storing unnecessary movement history
-- Keep the pilot location approximate
-- Remove identifying metadata from uploaded photographs
-- Provide controls for deleting user reports
-- Moderate harassment and reports targeting individuals
-- Describe observable conditions rather than labelling neighbourhoods
-- Clearly communicate missing or outdated information
-- Never guarantee that a route is safe
-- Avoid crime prediction and profiling
-
-## Technology
-
-### Current Foundation
-
-- React
-- TypeScript
-- OpenLayers
-- Webpack
-- GraphHopper routing integration
-- OpenStreetMap-based geographic data
-- Responsive HerStreet landing experience
-- Landing-to-map search integration
-
-### Planned Components
-
-- PostgreSQL with PostGIS
-- Supabase authentication and storage
-- Versioned database migrations and row-level security
-- GeoPandas
-- scikit-learn
-- AI-assisted text and image analysis
-
-Python services will be introduced only when a later data-science feature requires them; they are not part of Phase 1.
-
-## Design direction
-
-Phase 1 uses a warm editorial visual language inspired by the HerStreet brief: a soft ivory base, blush surfaces, vivid pink accents, and deep plum text. Typography uses Cormorant Garamond for expressive headlines and Inter for the humanist UI, keeping the experience polished and accessible without relying on decorative script for body copy.
-
-## Local Development
-
-### Requirements
-
-- Node.js 24 recommended
-- npm
-- Git
-- A modern web browser
-
-### Installation
-
-Clone the repository:
+- Starts with walking and keeps additional travel modes under **More modes**.
+- Displays recent, approximate-area public observations without publishing identities or private/exact locations.
+- Compares route alternatives with transparent evidence counts, freshness and confidence.
+- Explains why one route scored differently without calling any route “safe” or “unsafe.”
+- Lets community members submit and manage observations while moderators review their publication lifecycle.
+
+## Quick demo
+
+1. Open the [live site](https://divyanshi88.github.io/HERSTREETS/).
+2. Choose **Try the demo** on the landing page.
+3. Inspect the map’s **100 fictional observations**. Demo records are labelled fictional and are never written to Supabase.
+4. Compare walking alternatives and open their evidence or **Why this route?** explanation.
+5. Open **Image demo** to explore **3 entirely fictional illustrated scenes**.
+
+The street-image feature is a teaching demonstration. It does not upload an image, inspect a real street or run a live vision model.
+
+## Visual tour
+
+<table>
+  <tr>
+    <td width="42%" align="center">
+      <img src="./docs/images/herstreet-mobile-route.webp" width="360" alt="Fictional HerStreet mobile route preview with two walking alternatives and community evidence cards" />
+      <br /><em>Interface preview: walking alternatives stay readable on a narrow screen.</em>
+    </td>
+    <td width="58%" align="center">
+      <img src="./docs/images/herstreet-route-evidence.webp" width="560" alt="Fictional HerStreet route evidence preview comparing two routes with observation and confirmation counts" />
+      <br /><em>Interface preview: the reason for a score stays visible and contestable.</em>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="./docs/images/herstreet-image-demo.webp" width="720" alt="HerStreet fictional image-analysis teaching demo showing a generated shopfront illustration, feature confidence and limitations" />
+</p>
+<p align="center"><em>Fictional teaching demo: confidence describes feature visibility in one illustration—not confidence that a place is safe.</em></p>
+
+## Current features
+
+### Walking-first routing
+
+- Address search, current-location support and OpenLayers map interaction
+- GraphHopper walking alternatives, instructions, elevation and GPX export
+- Compact mobile routing and a responsive desktop comparison panel
+- Route evidence scores based only on observations available near each candidate route
+
+### Community observations
+
+- Supabase authentication and email recovery
+- Observation submission with category, time and intentionally reduced public location precision
+- Public map markers, category/time filters, freshness and confirmations
+- **My observations** lifecycle actions and community responses
+- 100-record fictional demo dataset kept separate from community data
+
+### Moderation
+
+- Queue views for pending, approved, rejected, hidden and archived reports
+- Approve, reject, hide and restore actions with controlled reason codes
+- Moderator notes and immutable audit-history visibility
+- Explainable suspicious-report prompts that support—not replace—human review
+
+### Explainable intelligence: Phases 1–3
+
+- Classification suggestions, possible-duplicate detection and confidence modelling
+- Time-series summaries, suspicious-report signals and route scoring
+- Route comparison explanations grounded in actual approved or fictional demo observations
+- Evidence counts, freshness and confirmation context without raw comments or exact report coordinates
+- Three fictional street-image scenes explaining visible lighting, sidewalks, road condition, visibility and crowding
+
+The image scenes are local educational assets. There is no licensed-image ingestion pipeline, real-world image upload, Python ML service or live street-image analysis.
+
+### Accessibility and onboarding
+
+- First-visit five-step guide, reopenable from the map
+- Keyboard navigation, focus management, Escape handling and screen-reader labels
+- 44px minimum touch targets for primary mobile controls
+- Tested layouts from 320px mobile through desktop
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Person["Visitor or community member"] --> UI["React + TypeScript UI"]
+    UI --> Map["OpenLayers map"]
+    UI --> Route["GraphHopper routing / geocoding"]
+    Map --> OSM["OpenStreetMap-derived tiles and data"]
+    UI --> Intelligence["Local explainable intelligence"]
+    Intelligence --> UI
+    UI --> Auth["Supabase Auth"]
+    UI --> RPC["Public-safe Supabase RPCs"]
+    Moderator["Authorised moderator"] --> Moderation["Moderation queue + audit actions"]
+    Moderation --> RPC
+    RPC --> Database["Supabase Postgres with RLS"]
+    Demo["Local fictional observations + 3 image scenes"] --> UI
+```
+
+Street-image demo assets stay in the web application. The architecture does not send those images to Supabase.
+
+## Responsible design and privacy
+
+- Public observations use an approximate public point; private/exact locations remain outside public responses.
+- Public interfaces do not expose reporter identity, authentication email or raw private reports.
+- Route explanations aggregate evidence and avoid exposing exact observation coordinates or raw comments.
+- Duplicate and suspicious-report signals are review prompts, never automatic moderation decisions.
+- Demo observations and scenes are clearly fictional and do not impersonate pilot or community data.
+- A Supabase publishable key may be configured in the client. A `service_role` key must never appear in frontend code, screenshots or commits.
+- Image analysis would require licensed imagery, consent/provenance controls, face and plate handling and a new privacy review before becoming live.
+
+## Tech stack
+
+- React 19, TypeScript and CSS Modules
+- OpenLayers and OpenStreetMap-derived mapping
+- GraphHopper routing and geocoding APIs
+- Supabase Auth, Postgres, RPCs and Row Level Security
+- Jest, jsdom, webpack and GitHub Actions
+- GitHub Pages deployment
+
+## Local setup
+
+Requirements: Node.js 22 or newer and npm.
 
 ```bash
 git clone https://github.com/Divyanshi88/HERSTREETS.git
-```
-
-Enter the project directory:
-
-```bash
 cd HERSTREETS
-```
-
-Install the dependencies:
-
-```bash
 npm install
-```
-
-Start the development server:
-
-```bash
+cp config.js config-local.js
 npm run serve
 ```
 
-Open the application:
+Set public browser configuration in `config-local.js`. Supabase should contain only the project URL and publishable/anonymous key:
 
-```text
-http://localhost:3000
+```js
+supabase: {
+    url: 'https://your-project.supabase.co',
+    anonKey: 'your-public-publishable-key',
+}
 ```
 
-### Supabase configuration (Phase 2)
+Keep GraphHopper or tile-provider keys local and scope them to the minimum required browser permissions. Never place a Supabase service-role key in this repository.
 
-Phase 1 continues to work when Supabase is not configured. To enable community features:
-
-1. Create a Supabase project.
-2. Copy `config.js` to `config-local.js`.
-3. Add the project's public URL and publishable/anon key to the `supabase` object in `config-local.js`.
-
-The current HerStreet Supabase project already owns the reports, category, confirmation, photo, and moderation schema. Do not run a second observations schema on that project. The web app submits through `submit_report` and reads public-safe data through `get_public_reports`.
-
-Only use the public anon key in browser configuration. Never add the Supabase service-role key to this repository or to frontend code.
-
-### Available Commands
-
-Run the development server:
+## Verification
 
 ```bash
-npm run serve
-```
-
-Create a production build:
-
-```bash
+npx tsc --noEmit
+npm test -- --runInBand
 npm run build
 ```
 
-### Production deployment
-
-Pushes to `main` run type-checking, the complete test suite, and the production
-build before deploying `dist/` to GitHub Pages. In the repository settings,
-set **Pages → Build and deployment → Source** to **GitHub Actions**.
-
-The browser uses the public Supabase publishable key in `config.js`. Keep secret
-and service-role keys out of this repository and out of frontend code.
-
-Run the tests:
-
-```bash
-npm run test
-```
-
-Format the project:
+Formatting and whitespace checks:
 
 ```bash
 npm run format
+git diff --check
 ```
 
-## Development Roadmap
+## Deployment and focused future work
 
-### Phase 1 — Product Definition
+Pushes to the configured default branch run the GitHub Actions checks and GitHub Pages deployment. The deployed application expects `config.js` and generated PWA assets at the Pages base path.
 
-- [x] Select a neighbourhood pilot
-- [x] Define initial reporting categories
-- [x] Establish the GitHub repository
-- [x] Run the original map application
-- [x] Create interface wireframes
-- [x] Finalize the MVP requirements
+Next priorities are consent-based non-identifying pilot observations in one defined area, evidence calibration through user research, and monitoring/retention processes. Real image analysis remains a separate licensed, privacy-reviewed infrastructure project—not an automatic extension of the teaching demo.
 
-### Phase 1 — Branded Routing Foundation
+## Open-source foundation and attribution
 
-- [x] Introduce HerStreet branding
-- [x] Add a responsive landing page
-- [x] Connect landing search to the existing routing state
-- [x] Preserve GraphHopper and OpenLayers map behavior
-- [x] Add honest example-data and privacy messaging
-- [x] Add accessibility and metadata improvements
+HerStreet is built on the open-source [GraphHopper Maps](https://github.com/graphhopper/graphhopper-maps) interface and retains its Apache 2.0 foundation. Routing and map views depend on GraphHopper, OpenLayers and OpenStreetMap-derived services; provider attribution remains visible in the application.
 
-### Phase 2 — Community Reporting
-
-- [x] Connect to the existing versioned reports database schema
-- [x] Add the optional Supabase client foundation
-- [x] Add privacy rounding and row-level security policies
-- [x] Add authentication screens
-- [x] Create the report-submission flow
-- [x] Display reports on the map
-- [x] Add category and time filters
-- [x] Add report confirmation and changed-condition responses
-- [ ] Add moderation controls
-
-### Phase 3 — Route Intelligence
-
-- [ ] Request alternative walking routes
-- [ ] Divide routes into geographic segments
-- [ ] Match reports to route segments
-- [ ] Calculate comfort scores
-- [ ] Calculate confidence levels
-- [ ] Explain route differences
-
-### Phase 4 — AI and Data Science
-
-- [ ] Classify report text
-- [ ] Detect duplicate reports
-- [ ] Analyze report reliability
-- [ ] Generate grounded route explanations
-- [ ] Evaluate model accuracy and fairness
-
-### Phase 5 — Testing and Release
-
-- [ ] Conduct privacy testing
-- [ ] Test mobile responsiveness
-- [ ] Test low-data areas
-- [ ] Test contradictory and outdated reports
-- [ ] Conduct user testing
-- [ ] Deploy the pilot application
-
-## Open-Source Foundation
-
-HerStreet is currently based on [GraphHopper Maps](https://github.com/graphhopper/graphhopper-maps), an open-source route-planning interface developed by the GraphHopper team.
-
-GraphHopper Maps provides the initial mapping, search, route visualization, and navigation foundation. HerStreet’s community-reporting system, comfort model, time-aware analysis, confidence calculation, responsible-design framework, and women-centered experience are being developed as original project features.
-
-GraphHopper Maps is distributed under the Apache License 2.0.
-
-## Data Attribution
-
-Map and routing data may include information contributed by the OpenStreetMap community. Appropriate OpenStreetMap and routing-provider attribution must remain visible in the application.
-
-## Licence
-
-This project retains the Apache License 2.0 from its GraphHopper Maps foundation. See `LICENSE.txt` for the complete licence text.
-
-## Disclaimer
-
-HerStreet is an informational community platform. Comfort scores and route explanations may be incomplete, outdated, or inaccurate. They are not guarantees of safety and should not replace personal judgment, official travel guidance, or emergency services.
-
-## Creator
-
-Created by [Divyanshi](https://github.com/Divyanshi88) as an AI, data-science, and full-stack web-development project focused on improving everyday urban experiences for women.
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). HerStreet’s community observation, moderation, explainable-evidence and branded experience are project-specific additions. See [LICENSE.txt](./LICENSE.txt) and existing source notices for full terms.

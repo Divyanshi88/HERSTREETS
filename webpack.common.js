@@ -20,7 +20,7 @@ if (fs.existsSync(localConfig)) {
 // get git info from command line
 const gitSHA = require('child_process').execSync('git rev-parse HEAD').toString().trim()
 
-let package = require('./package.json')
+const appManifest = require('./src/manifest.json')
 
 module.exports = {
     entry: path.resolve(__dirname, 'src', 'index.tsx'),
@@ -92,8 +92,15 @@ module.exports = {
     plugins: [
         new HTMLWebpackPlugin({ template: path.resolve(__dirname, 'src/index.html') }),
         new FaviconsWebpackPlugin({
-            logo: './src/logo.svg',
+            logo: './src/brand/herstreet-mark.svg',
             favicons: {
+                appName: appManifest.name,
+                appShortName: appManifest.short_name,
+                appDescription: 'Walking routes with transparent community observations.',
+                background: appManifest.background_color,
+                theme_color: appManifest.theme_color,
+                display: appManifest.display,
+                start_url: appManifest.start_url,
                 icons: { appleStartup: false, yandex: false, coast: false },
             },
         }),
@@ -104,19 +111,9 @@ module.exports = {
                     from: config,
                     to: 'config.js',
                 },
-            ],
-        }),
-        new CopyPlugin({
-            patterns: [
                 {
-                    from: './src/manifest.json',
-                    to: 'manifest.json',
-                    // see https://stackoverflow.com/a/54700817/194609
-                    transform(content, path) {
-                        let manifest = JSON.parse(content.toString())
-                        manifest.version = package.version
-                        return JSON.stringify(manifest, null, 2)
-                    },
+                    from: './docs/images/herstreet-social-card.png',
+                    to: 'herstreet-social-card.png',
                 },
             ],
         }),

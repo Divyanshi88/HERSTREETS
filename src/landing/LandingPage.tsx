@@ -5,6 +5,7 @@ import { QueryPoint, QueryPointType } from '@/stores/QueryStore'
 import { getApi } from '@/api/Api'
 import AuthStatus from '@/auth/AuthStatus'
 import { DEMO_OBSERVATION_COUNT } from '@/demo/demoObservations'
+import HerStreetLogo from '@/brand/HerStreetLogo'
 import styles from './LandingPage.module.css'
 
 interface LandingPageProps {
@@ -78,13 +79,13 @@ export default function LandingPage({ onEnterMap, onShareObservation, onTryDemo,
         <div className={styles.page}>
             <div className={styles.shell}>
                 <header className={styles.header}>
-                    <div className={styles.brandBlock} aria-label="HerStreet home">
-                        <span className={styles.brandFlourish}>✿</span>
-                        <p className={styles.brandName}>HerStreet</p>
-                        <span className={styles.brandFlower}>✿</span>
-                    </div>
+                    <HerStreetLogo className={styles.brandBlock} />
                     <nav className={styles.nav} aria-label="Primary navigation">
-                        <button type="button" className={styles.navButton} onClick={onEnterMap}>
+                        <button
+                            type="button"
+                            className={`${styles.navButton} ${styles.exploreButton}`}
+                            onClick={onEnterMap}
+                        >
                             Explore
                         </button>
                         <button type="button" className={styles.navButton} onClick={onOpenGuide}>
@@ -101,6 +102,22 @@ export default function LandingPage({ onEnterMap, onShareObservation, onTryDemo,
                             Share an observation <span aria-hidden="true">✿</span>
                         </button>
                         <AuthStatus />
+                        <details className={styles.mobileNav}>
+                            <summary aria-label="More landing links">More</summary>
+                            <div className={styles.mobileNavMenu}>
+                                <button type="button" onClick={onOpenGuide}>
+                                    How it works
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        document.getElementById('community')?.scrollIntoView({ behavior: 'smooth' })
+                                    }
+                                >
+                                    Community
+                                </button>
+                            </div>
+                        </details>
                     </nav>
                 </header>
 
