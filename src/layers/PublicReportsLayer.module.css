@@ -87,6 +87,35 @@
     line-height: 1.35;
 }
 
+.confidenceCard {
+    margin-top: 0.65rem;
+    padding: 0.6rem;
+    border: 1px solid #d9bfd8;
+    border-radius: 0.6rem;
+    background: #f7eef7;
+    color: #5d3157;
+    font-size: 0.7rem;
+    line-height: 1.4;
+}
+
+.confidenceCard summary {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.confidenceCard ul {
+    margin: 0.35rem 0 0;
+    padding-left: 1.1rem;
+}
+
+.confidenceCard p {
+    margin: 0.4rem 0 0;
+    color: #765d70;
+}
+
 .location {
     font-weight: 600;
 }
@@ -270,6 +299,34 @@
     font-size: 0.82rem;
     letter-spacing: 0;
     text-transform: none;
+}
+
+.conditionsSummary {
+    padding: 0.65rem;
+    border: 1px solid #d9bfd8;
+    border-radius: 0.55rem;
+    background: #f7eef7;
+    color: #5d3157;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.conditionsSummary strong,
+.conditionsSummary small {
+    display: block;
+}
+
+.conditionsSummary p {
+    margin: 0.25rem 0;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.conditionsSummary small {
+    color: #7d6679;
+    font-size: 0.62rem;
+    line-height: 1.35;
 }
 
 .footerRow {

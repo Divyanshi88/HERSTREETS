@@ -1,7 +1,9 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { supabase } from '@/lib/supabase'
-import { listReportOptions, submitReport } from './observationService'
+import { listPublicReports, listReportOptions, respondToReport, submitReport } from './observationService'
+import { DuplicateMatch, findDuplicateReports, suggestReportClassification } from './reportIntelligence'
 import { ReportCategory } from './observationTypes'
+import { getAuthRedirectUrl } from '@/auth/authRedirect'
 import styles from './ObservationDialog.module.css'
 
 interface ObservationDialogProps {
@@ -51,11 +53,42 @@ export default function ObservationDialog({
     const [error, setError] = useState('')
     const [notice, setNotice] = useState('')
     const [submitted, setSubmitted] = useState(false)
+    const [duplicateMatches, setDuplicateMatches] = useState<DuplicateMatch[]>([])
+    const [duplicateState, setDuplicateState] = useState<'idle' | 'loading' | 'saving'>('idle')
 
     const selectedCategory = useMemo(
         () => categories.find(category => category.id === categoryId) ?? null,
         [categories, categoryId],
     )
+    const classificationSuggestion = useMemo(
+        () => suggestReportClassification(`${publicLocationLabel} ${comment}`, categories),
+        [categories, comment, publicLocationLabel],
+    )
+
+    useEffect(() => {
+        if (!open || !location || !valueId) {
+            setDuplicateMatches([])
+            return
+        }
+
+        let active = true
+        setDuplicateState('loading')
+        listPublicReports()
+            .then(publicReports => {
+                if (!active) return
+                setDuplicateMatches(findDuplicateReports(publicReports, valueId, location.latitude, location.longitude))
+                setDuplicateState('idle')
+            })
+            .catch(() => {
+                if (!active) return
+                setDuplicateMatches([])
+                setDuplicateState('idle')
+            })
+
+        return () => {
+            active = false
+        }
+    }, [location, open, valueId])
 
     useEffect(() => {
         if (!open) return
@@ -141,7 +174,7 @@ export default function ObservationDialog({
                 : await supabase.auth.signUp({
                       email: email.trim(),
                       password,
-                      options: { emailRedirectTo: window.location.origin },
+                      options: { emailRedirectTo: getAuthRedirectUrl() },
                   })
 
         setSubmitting(false)
@@ -164,7 +197,7 @@ export default function ObservationDialog({
         setSubmitting(true)
         setError('')
         const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-            redirectTo: window.location.origin,
+            redirectTo: getAuthRedirectUrl(),
         })
         setSubmitting(false)
 
@@ -222,6 +255,24 @@ export default function ObservationDialog({
             setError(submissionError instanceof Error ? submissionError.message : 'Unable to submit this report.')
         } finally {
             setSubmitting(false)
+        }
+    }
+
+    async function confirmExistingReport(reportId: string) {
+        setDuplicateState('saving')
+        setError('')
+        try {
+            await respondToReport(reportId, 'confirmed')
+            setSubmitted(true)
+            onSubmitted?.()
+        } catch (confirmationError) {
+            setError(
+                confirmationError instanceof Error
+                    ? confirmationError.message
+                    : 'Unable to confirm the existing observation.',
+            )
+        } finally {
+            setDuplicateState('idle')
         }
     }
 
@@ -417,6 +468,64 @@ export default function ObservationDialog({
                             <small>{comment.length}/280</small>
                         </label>
 
+                        {classificationSuggestion &&
+                        (classificationSuggestion.categoryId !== categoryId ||
+                            classificationSuggestion.valueId !== valueId) ? (
+                            <aside className={styles.suggestionCard} aria-label="Suggested report classification">
+                                <div>
+                                    <strong>Suggested match</strong>
+                                    <p>
+                                        {classificationSuggestion.categoryName} · {classificationSuggestion.valueName}
+                                    </p>
+                                    <small>{classificationSuggestion.reason}</small>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setCategoryId(classificationSuggestion.categoryId)
+                                        setValueId(classificationSuggestion.valueId)
+                                    }}
+                                >
+                                    Use suggestion
+                                </button>
+                            </aside>
+                        ) : null}
+
+                        {duplicateState === 'loading' ? (
+                            <p className={styles.intelligenceStatus} role="status">
+                                Checking nearby public observations…
+                            </p>
+                        ) : duplicateMatches.length > 0 ? (
+                            <section className={styles.duplicateCard} aria-labelledby="possible-duplicate-title">
+                                <p className={styles.kicker}>POSSIBLE MATCH NEARBY</p>
+                                <h3 id="possible-duplicate-title">Is this already on the map?</h3>
+                                <p>
+                                    Confirming an existing observation keeps the map clearer and strengthens its
+                                    community evidence. These matches use approximate public locations only.
+                                </p>
+                                <div className={styles.duplicateList}>
+                                    {duplicateMatches.map(match => (
+                                        <article key={match.report.id}>
+                                            <div>
+                                                <strong>{match.report.observationName}</strong>
+                                                <span>
+                                                    About {match.distanceMetres} m away ·{' '}
+                                                    {match.report.confirmationCount} confirmations
+                                                </span>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => confirmExistingReport(match.report.id)}
+                                                disabled={duplicateState === 'saving'}
+                                            >
+                                                I observed this too
+                                            </button>
+                                        </article>
+                                    ))}
+                                </div>
+                            </section>
+                        ) : null}
+
                         {error ? (
                             <p className={styles.error} role="alert">
                                 {error}
@@ -425,7 +534,11 @@ export default function ObservationDialog({
                         <footer className={styles.footer}>
                             <p>Reports are community context—not a guarantee of safety or emergency support.</p>
                             <button className={styles.submitButton} type="submit" disabled={submitting}>
-                                {submitting ? 'Submitting…' : 'Submit report ✦'}
+                                {submitting
+                                    ? 'Submitting…'
+                                    : duplicateMatches.length > 0
+                                      ? 'Submit a separate report'
+                                      : 'Submit report ✦'}
                             </button>
                         </footer>
                     </form>

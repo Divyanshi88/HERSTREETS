@@ -236,6 +236,120 @@
     color: #8a6674;
 }
 
+.suggestionCard,
+.duplicateCard {
+    margin-top: 1rem;
+    border: 1px solid #d7b5d7;
+    border-radius: 0.85rem;
+    background: #f7eef7;
+    color: #4f2848;
+}
+
+.suggestionCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+}
+
+.suggestionCard p,
+.suggestionCard small {
+    display: block;
+    margin: 0.2rem 0 0;
+}
+
+.suggestionCard small {
+    color: #73576e;
+    line-height: 1.4;
+}
+
+.suggestionCard button,
+.duplicateList button {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid #89547f;
+    border-radius: 0.6rem;
+    color: #fff;
+    background: #7b3f72;
+    font:
+        700 0.76rem 'Inter',
+        sans-serif;
+    cursor: pointer;
+}
+
+.suggestionCard button {
+    flex: 0 0 auto;
+    padding: 0.6rem 0.8rem;
+    white-space: nowrap;
+}
+
+.duplicateCard {
+    padding: 1rem;
+}
+
+.duplicateCard h3,
+.duplicateCard > p {
+    margin: 0;
+}
+
+.duplicateCard h3 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.2rem;
+}
+
+.duplicateCard > p:not(.kicker) {
+    margin-top: 0.35rem;
+    color: #73576e;
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+
+.duplicateList {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.75rem;
+}
+
+.duplicateList article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem;
+    border: 1px solid #e1c9df;
+    border-radius: 0.65rem;
+    background: #fffaf7;
+}
+
+.duplicateList strong,
+.duplicateList span {
+    display: block;
+}
+
+.duplicateList span {
+    margin-top: 0.2rem;
+    color: #765d70;
+    font-size: 0.72rem;
+}
+
+.duplicateList button {
+    padding: 0.55rem 0.75rem;
+}
+
+.duplicateList button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.intelligenceStatus {
+    margin: 1rem 0 0;
+    color: #765461;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
 .locationCard {
     display: flex;
     align-items: center;
@@ -436,9 +550,22 @@
     }
 
     .locationCard,
-    .footer {
+    .footer,
+    .suggestionCard {
         align-items: stretch;
         flex-direction: column;
+    }
+
+    .suggestionCard button {
+        width: 100%;
+    }
+
+    .duplicateList article {
+        grid-template-columns: 1fr;
+    }
+
+    .duplicateList button {
+        width: 100%;
     }
 
     .submitButton {

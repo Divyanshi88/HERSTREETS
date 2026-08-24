@@ -1,21 +1,24 @@
-import { Feature, Map, Overlay } from 'ol'
+import { Feature, Map as OlMap, Overlay } from 'ol'
 import Control from 'ol/control/Control'
+import { boundingExtent } from 'ol/extent'
 import Point from 'ol/geom/Point'
 import VectorLayer from 'ol/layer/Vector'
 import { fromLonLat } from 'ol/proj'
+import Cluster from 'ol/source/Cluster'
 import VectorSource from 'ol/source/Vector'
-import { Circle as CircleStyle, Fill, Stroke, Style } from 'ol/style'
+import { Circle as CircleStyle, Fill, Stroke, Style, Text } from 'ol/style'
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { getMyReportResponse, listPublicReports, respondToReport } from '@/observations/observationService'
 import { PublicReport, ReportResponse } from '@/observations/observationTypes'
+import { modelReportConfidence, summarizeRecentConditions } from '@/observations/reportIntelligence'
 import { focusPublicReports } from './PublicReportsFocus'
 import { filterPublicReports, getPublicReportCategoryOptions, PublicReportTimeFilter } from './PublicReportsFilters'
 import styles from './PublicReportsLayer.module.css'
 import { getDemoObservations } from '@/demo/demoObservations'
 
 interface PublicReportsLayerProps {
-    map: Map
+    map: OlMap
     enabled: boolean
     refreshKey: number
     demoMode?: boolean
@@ -39,6 +42,29 @@ const demoMarkerStyle = new Style({
     }),
     zIndex: 9,
 })
+
+const clusterStyles = new Map<number, Style>()
+
+function getClusterStyle(size: number): Style {
+    const bucket = size > 99 ? 100 : size
+    const cached = clusterStyles.get(bucket)
+    if (cached) return cached
+    const style = new Style({
+        image: new CircleStyle({
+            radius: size > 99 ? 18 : size > 9 ? 16 : 14,
+            fill: new Fill({ color: '#7b3f72' }),
+            stroke: new Stroke({ color: '#fffaf7', width: 3 }),
+        }),
+        text: new Text({
+            text: size > 99 ? '99+' : String(size),
+            fill: new Fill({ color: '#fffaf7' }),
+            font: '700 12px Inter, sans-serif',
+        }),
+        zIndex: 10,
+    })
+    clusterStyles.set(bucket, style)
+    return style
+}
 
 function formatObservedAt(value: string): string {
     const date = new Date(value)
@@ -77,18 +103,26 @@ export default function PublicReportsLayer({
             }),
         [popupElement],
     )
+    const pointSource = useMemo(() => new VectorSource(), [])
+    const clusterSource = useMemo(
+        () => new Cluster({ distance: 44, minDistance: 12, source: pointSource }),
+        [pointSource],
+    )
     const layer = useMemo(
         () =>
             new VectorLayer({
-                source: new VectorSource(),
-                style: feature =>
-                    (feature.get('publicReport') as PublicReport | undefined)?.source === 'demo'
+                source: clusterSource,
+                style: feature => {
+                    const members = feature.get('features') as Feature[] | undefined
+                    if (!members || members.length !== 1) return getClusterStyle(members?.length ?? 0)
+                    return (members[0].get('publicReport') as PublicReport | undefined)?.source === 'demo'
                         ? demoMarkerStyle
-                        : markerStyle,
+                        : markerStyle
+                },
                 zIndex: 7,
                 properties: { name: 'HerStreet public observations' },
             }),
-        [],
+        [clusterSource],
     )
     const filteredReports = useMemo(
         () => filterPublicReports(reports, { categorySlug, timeOfDay }),
@@ -96,6 +130,8 @@ export default function PublicReportsLayer({
     )
     const categoryOptions = useMemo(() => getPublicReportCategoryOptions(reports), [reports])
     const activeFilterCount = Number(Boolean(categorySlug)) + Number(Boolean(timeOfDay))
+    const conditionsSummary = useMemo(() => summarizeRecentConditions(filteredReports), [filteredReports])
+    const selectedConfidence = useMemo(() => (selected ? modelReportConfidence(selected) : null), [selected])
     const [hasFocusedDemo, setHasFocusedDemo] = useState(false)
 
     useEffect(() => {
@@ -142,9 +178,8 @@ export default function PublicReportsLayer({
     }, [demoMode])
 
     useEffect(() => {
-        const source = layer.getSource()
-        source?.clear()
-        source?.addFeatures(
+        pointSource.clear()
+        pointSource.addFeatures(
             filteredReports.map(report => {
                 const feature = new Feature({
                     geometry: new Point(fromLonLat([report.longitude, report.latitude])),
@@ -154,15 +189,15 @@ export default function PublicReportsLayer({
                 return feature
             }),
         )
-    }, [filteredReports, layer])
+    }, [filteredReports, pointSource])
 
     useEffect(() => {
         if (!demoMode || hasFocusedDemo || loadState !== 'ready' || filteredReports.length === 0) return
         const frame = window.requestAnimationFrame(() => {
-            if (focusPublicReports(map, layer.getSource())) setHasFocusedDemo(true)
+            if (focusPublicReports(map, pointSource)) setHasFocusedDemo(true)
         })
         return () => window.cancelAnimationFrame(frame)
-    }, [demoMode, filteredReports.length, hasFocusedDemo, layer, loadState, map])
+    }, [demoMode, filteredReports.length, hasFocusedDemo, loadState, map, pointSource])
 
     useEffect(() => {
         if (selected && !filteredReports.some(report => report.id === selected.id)) setSelected(null)
@@ -171,10 +206,21 @@ export default function PublicReportsLayer({
     useEffect(() => {
         if (!enabled) return
         const onMapClick = (event: { pixel: number[] }) => {
-            const feature = map.forEachFeatureAtPixel(event.pixel, candidate =>
-                candidate.get('publicReport') ? candidate : undefined,
+            const cluster = map.forEachFeatureAtPixel(event.pixel, candidate =>
+                candidate.get('features') ? candidate : undefined,
             )
-            setSelected((feature?.get('publicReport') as PublicReport | undefined) ?? null)
+            const members = cluster?.get('features') as Feature[] | undefined
+            if (!members?.length) {
+                setSelected(null)
+            } else if (members.length === 1) {
+                setSelected((members[0].get('publicReport') as PublicReport | undefined) ?? null)
+            } else {
+                setSelected(null)
+                map.getView().fit(
+                    boundingExtent(members.map(member => (member.getGeometry() as Point).getCoordinates())),
+                    { padding: [112, 72, 112, 72], maxZoom: 17, duration: 450 },
+                )
+            }
         }
         map.on('singleclick', onMapClick)
         return () => map.un('singleclick', onMapClick)
@@ -300,6 +346,11 @@ export default function PublicReportsLayer({
                                     <option value="night">Night</option>
                                 </select>
                             </label>
+                            <div className={styles.conditionsSummary} role="status">
+                                <strong>Recent conditions</strong>
+                                <p>{conditionsSummary}</p>
+                                <small>Generated from active, approved public observations in this view.</small>
+                            </div>
                         </div>
                     ) : null}
                     <div className={`${styles.footerRow} ${activeFilterCount ? '' : styles.footerRowSingle}`}>
@@ -311,7 +362,7 @@ export default function PublicReportsLayer({
                         <button
                             className={styles.focusButton}
                             type="button"
-                            onClick={() => focusPublicReports(map, layer.getSource())}
+                            onClick={() => focusPublicReports(map, pointSource)}
                             disabled={isFocusDisabled}
                             aria-label={
                                 isFocusDisabled
@@ -349,6 +400,19 @@ export default function PublicReportsLayer({
                             {formatObservedAt(selected.observedAt)} · {selected.confirmationCount} confirmations ·{' '}
                             {selected.disagreementCount} changed
                         </p>
+                        {selectedConfidence ? (
+                            <details className={styles.confidenceCard}>
+                                <summary>
+                                    Evidence confidence: {selectedConfidence.label} · {selectedConfidence.score}/100
+                                </summary>
+                                <ul>
+                                    {selectedConfidence.factors.map(factor => (
+                                        <li key={factor}>{factor}</li>
+                                    ))}
+                                </ul>
+                                <p>This score explains supporting evidence; it does not measure personal safety.</p>
+                            </details>
+                        ) : null}
                         {selected.source === 'community' ? (
                             <div className={styles.responseActions} aria-label="Respond to this observation">
                                 <button

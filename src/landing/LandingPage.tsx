@@ -4,6 +4,7 @@ import { SetQueryPoints } from '@/actions/Actions'
 import { QueryPoint, QueryPointType } from '@/stores/QueryStore'
 import { getApi } from '@/api/Api'
 import AuthStatus from '@/auth/AuthStatus'
+import { DEMO_OBSERVATION_COUNT } from '@/demo/demoObservations'
 import styles from './LandingPage.module.css'
 
 interface LandingPageProps {
@@ -148,7 +149,7 @@ export default function LandingPage({ onEnterMap, onShareObservation, onTryDemo,
                             </button>
                             <button className={styles.demoButton} type="button" onClick={onTryDemo}>
                                 <span aria-hidden="true">✦</span> Try the demo
-                                <small>Explore 18 fictional observations</small>
+                                <small>Explore {DEMO_OBSERVATION_COUNT} fictional observations</small>
                             </button>
                             {error ? (
                                 <p className={styles.errorText} role="alert">
