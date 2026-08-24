@@ -16,6 +16,11 @@ type DemoSeed = Pick<
     | 'confidenceBase'
 > & { hoursAgo: number }
 
+export const DEMO_OBSERVATION_COUNT = 100
+
+const demoCategorySlugs = ['lighting', 'activity', 'accessibility', 'transport', 'obstacles'] as const
+const observationsPerCategory = DEMO_OBSERVATION_COUNT / demoCategorySlugs.length
+
 const seeds: DemoSeed[] = [
     {
         categorySlug: 'lighting',
@@ -290,19 +295,39 @@ const seeds: DemoSeed[] = [
 ]
 
 export function getDemoObservations(now = new Date()): PublicReport[] {
-    return seeds.map((seed, index) => {
-        const observedAt = new Date(now.getTime() - seed.hoursAgo * 60 * 60 * 1000).toISOString()
-        const { hoursAgo: _hoursAgo, ...report } = seed
-        return {
-            ...report,
-            source: 'demo',
-            id: `demo-observation-${index + 1}`,
-            categoryId: `demo-category-${seed.categorySlug}`,
-            valueId: `demo-value-${seed.observationSlug}`,
-            createdAt: observedAt,
-            observedAt,
-            verificationStatus: 'demo',
-            expiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-        }
+    return demoCategorySlugs.flatMap((categorySlug, categoryIndex) => {
+        const categorySeeds = seeds.filter(seed => seed.categorySlug === categorySlug)
+
+        return Array.from({ length: observationsPerCategory }, (_, sampleIndex) => {
+            const seed = categorySeeds[sampleIndex % categorySeeds.length]
+            const cycle = Math.floor(sampleIndex / categorySeeds.length)
+            const index = categoryIndex * observationsPerCategory + sampleIndex
+            const latitudeOffset = ((sampleIndex % 5) - 2) * 0.00024 + cycle * 0.00007
+            const longitudeOffset = (Math.floor(sampleIndex / 5) - 1.5) * 0.00027 - cycle * 0.00005
+            const hoursAgo = ((seed.hoursAgo + sampleIndex * 5 + categoryIndex * 3) % (6 * 24)) + 1
+            const observedAt = new Date(now.getTime() - hoursAgo * 60 * 60 * 1000).toISOString()
+            const { hoursAgo: _hoursAgo, ...report } = seed
+
+            return {
+                ...report,
+                source: 'demo' as const,
+                id: `demo-observation-${index + 1}`,
+                categoryId: `demo-category-${seed.categorySlug}`,
+                valueId: `demo-value-${seed.observationSlug}`,
+                latitude: Number((seed.latitude + latitudeOffset).toFixed(6)),
+                longitude: Number((seed.longitude + longitudeOffset).toFixed(6)),
+                publicLocationLabel:
+                    sampleIndex < categorySeeds.length
+                        ? seed.publicLocationLabel
+                        : `${seed.publicLocationLabel} · demo sample ${sampleIndex + 1}`,
+                confirmationCount: seed.confirmationCount + ((sampleIndex + categoryIndex) % 5),
+                disagreementCount: (seed.disagreementCount + sampleIndex) % 4,
+                confidenceBase: Math.min(0.97, Math.max(0.55, seed.confidenceBase - cycle * 0.025)),
+                createdAt: observedAt,
+                observedAt,
+                verificationStatus: 'demo',
+                expiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+            }
+        })
     })
 }
