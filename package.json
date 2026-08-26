@@ -6,7 +6,7 @@
         "url": "git+https://github.com/Divyanshi88/HERSTREETS.git"
     },
     "version": "0.0.1",
-    "license": "Apache-2.0",
+    "license": "UNLICENSED",
     "scripts": {
         "format": "prettier --write \"src/**/*.{css,ts,tsx,html}\" \"test/**/*.{js,ts,jsx,tsx}\" \"jest.config.js\" \"webpack.*.js\" \"config.js\"",
         "serve": "webpack serve --config webpack.dev.js",

@@ -1,10 +1,10 @@
-## Licenses
+# HerStreet Notice & Ownership
 
-GraphHopper Maps licensed under the Apache license, Version 2.0
+Copyright (c) 2026 Divyanshi / HerStreet. All Rights Reserved.
+This application, codebase, design, branding, and conceptual work are proprietary and confidential.
 
-Copyright 2020 - 2022 GraphHopper GmbH
+## Open Source Dependencies & Third-Party Credits
 
-It includes the following software and creative work:
-
- * see package.json for the direct dependencies
- * most images from [Google Fonts](https://fonts.google.com/icons) - Apache License 2.0
+* GraphHopper Maps core engine licensed under the Apache license, Version 2.0 (Copyright 2020 - 2022 GraphHopper GmbH)
+* Map icons from Google Fonts (Apache License 2.0)
+* See package.json for third-party dependencies.
