@@ -4,10 +4,11 @@
     align-items: center;
     gap: 0.65rem;
     color: #4c2340;
+    flex-shrink: 0;
 }
 
 .mark {
-    width: clamp(2.75rem, 4vw, 3.75rem);
+    width: clamp(2.25rem, 3.2vw, 3.25rem);
     height: auto;
     flex: 0 0 auto;
 }
@@ -39,11 +40,12 @@
 
 .wordmark {
     font:
-        700 clamp(1.65rem, 3.4vw, 3rem) / 0.9 'Cormorant Garamond',
+        700 clamp(1.4rem, 2.2vw, 2.2rem) / 1 'Cormorant Garamond',
         Georgia,
         serif;
     letter-spacing: 0.025em;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .wordmark span {
