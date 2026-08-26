@@ -14,7 +14,7 @@
   <img alt="License Apache 2.0" src="https://img.shields.io/badge/license-Apache--2.0-4C2340" />
 </p>
 
-> The README describes the current repository. Walking-first work from `7e47b99` and this brand refresh are local until they are pushed and the GitHub Pages workflow completes; the live site may temporarily show the previous release.
+> The README describes the current repository.... Walking-first work from `7e47b99` and this brand refresh are local until they are pushed and the GitHub Pages workflow completes; the live site may temporarily show the previous release.
 
 <p align="center">
   <img src="./docs/images/herstreet-landing.webp" width="900" alt="HerStreet ivory and plum landing page with two walking-route fields and a fictional route preview" />
