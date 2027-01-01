@@ -11,8 +11,8 @@ const config = {
     // Public Supabase browser credentials. Keep the service-role key out of this file.
     // Copy config.js to config-local.js and fill these values for local development.
     supabase: {
-        url: 'https://piygrytamddojgbcnyiq.supabase.co',
-        anonKey: 'sb_publishable_U_MVHvJT5pGF0T7vvAhVUw_1fcM-cEY',
+        url: 'https://gprxwtdougmdgcvmkcpu.supabase.co',
+        anonKey: 'sb_publishable_HEmLejHUu5wk_Ygq4TLt3g_Pu0h4qI9',
     },
     // various api keys used for the GH backend and the different tile providers
     keys: {
