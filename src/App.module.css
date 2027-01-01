@@ -29,6 +29,7 @@
 }
 
 .guideButton,
+.addObservationButton,
 .imageDemoButton {
     box-sizing: border-box;
     width: auto;
@@ -42,10 +43,11 @@
     color: #4c2340;
     cursor: pointer;
     font:
-        700 0.78rem 'Inter',
+        700 0.8125rem 'Inter',
         sans-serif;
 }
 
+.addObservationButton,
 .imageDemoButton {
     border-color: #542c4c;
     background: #542c4c;
@@ -63,6 +65,7 @@
     color: #fff;
 }
 .guideButton:focus-visible,
+.addObservationButton:focus-visible,
 .imageDemoButton:focus-visible {
     outline: 3px solid rgba(239, 84, 124, 0.38);
     outline-offset: 2px;
@@ -321,9 +324,10 @@
     }
 
     .guideButton,
+    .addObservationButton,
     .imageDemoButton {
         padding-inline: 0.6rem;
-        font-size: 0.72rem;
+        font-size: 0.8125rem;
         white-space: nowrap;
     }
 
@@ -466,6 +470,12 @@
 
     :global(body[data-address-search-open='true']) .map {
         pointer-events: none;
+    }
+
+    /* The search and route panels would cover the pin on a phone. */
+    .pickingSpot .smallScreenSidebar,
+    .pickingSpot .smallScreenFooter {
+        display: none;
     }
 
     .returnLandingButton {

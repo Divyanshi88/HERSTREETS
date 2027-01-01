@@ -34,7 +34,7 @@
 .kicker {
     margin: 0 0 0.18rem;
     color: #a22f56;
-    font-size: 0.69rem;
+    font-size: 0.8125rem;
     font-weight: 800;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -63,7 +63,7 @@
     border: 2px solid #a22f56;
     background: #ffe6ee;
     color: #731b40;
-    font-size: 0.77rem;
+    font-size: 0.8125rem;
     font-weight: 900;
     letter-spacing: 0.045em;
     text-align: center;
@@ -89,7 +89,7 @@
     padding: 0.7rem;
     border-left: 3px solid #d4567d;
     background: #f8edf5;
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
     line-height: 1.45;
 }
 .sceneHeading {
@@ -103,7 +103,7 @@
     padding: 0.3rem 0.45rem;
     background: #542c4c;
     color: #fffaf2;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     font-weight: 800;
 }
 .sceneHeading h3 {
@@ -114,7 +114,7 @@
 .sceneHeading p {
     margin: 0.15rem 0 0;
     color: #765d70;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
 }
 .sceneLayout {
     display: grid;
@@ -138,7 +138,7 @@
 .figure figcaption {
     padding: 0.55rem 0.7rem;
     color: #765d70;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
 }
 .features {
     display: grid;
@@ -157,13 +157,13 @@
 }
 .feature h4 {
     margin: 0;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 .featureTitle span {
     color: #9d2d50;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 800;
     white-space: nowrap;
 }
@@ -175,7 +175,7 @@
 }
 .feature p {
     margin: 0.25rem 0 0;
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     line-height: 1.35;
 }
 .feature .limitation {
@@ -194,7 +194,7 @@
 }
 .cannotTell p {
     margin: 0.25rem 0 0;
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     line-height: 1.45;
 }
 .metadata {
@@ -209,14 +209,14 @@
 }
 .metadata dt {
     color: #9d2d50;
-    font-size: 0.63rem;
+    font-size: 0.8125rem;
     font-weight: 900;
     letter-spacing: 0.07em;
     text-transform: uppercase;
 }
 .metadata dd {
     margin: 0.2rem 0 0;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     line-height: 1.35;
     overflow-wrap: anywhere;
 }
@@ -315,7 +315,7 @@
 }
 @media (max-width: 22rem) {
     .fictionBanner {
-        font-size: 0.68rem;
+        font-size: 0.8125rem;
     }
     .featureTitle {
         align-items: flex-start;
@@ -326,7 +326,7 @@
     }
     .footer button {
         padding-inline: 0.55rem;
-        font-size: 0.75rem;
+        font-size: 0.8125rem;
     }
 }
 @media (prefers-reduced-motion: reduce) {

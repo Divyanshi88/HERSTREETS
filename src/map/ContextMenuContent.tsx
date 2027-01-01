@@ -15,11 +15,13 @@ export function ContextMenuContent({
     queryPoints,
     route,
     onSelect,
+    onAddObservation,
 }: {
     coordinate: Coordinate
     queryPoints: QueryPoint[]
     route: RouteStoreState
     onSelect: () => void
+    onAddObservation?: (coordinate: Coordinate) => void
 }) {
     const dispatchAddPoint = function (coordinate: Coordinate) {
         onSelect()
@@ -88,6 +90,18 @@ export function ContextMenuContent({
 
     return (
         <div className={styles.wrapper} onMouseUp={convertToClick}>
+            {onAddObservation && (
+                <button
+                    style={{ borderBottom: '1px solid lightgray', paddingBottom: '10px' }}
+                    className={styles.entry}
+                    onClick={() => {
+                        onSelect()
+                        onAddObservation(coordinate)
+                    }}
+                >
+                    <span>Add observation here</span>
+                </button>
+            )}
             <button className={styles.entry} onClick={() => dispatchSetPoint(queryPoints[0], coordinate)}>
                 <div>
                     <MarkerComponent size={16} color={QueryStore.getMarkerColor(QueryPointType.From)} />

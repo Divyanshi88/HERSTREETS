@@ -23,6 +23,7 @@ interface PublicReportsLayerProps {
     enabled: boolean
     refreshKey: number
     demoMode?: boolean
+    hideFilters?: boolean
     onExitDemo?: () => void
     onReportsChange?: (reports: PublicReport[]) => void
 }
@@ -78,6 +79,7 @@ export default function PublicReportsLayer({
     enabled,
     refreshKey,
     demoMode = false,
+    hideFilters = false,
     onExitDemo,
     onReportsChange,
 }: PublicReportsLayerProps) {
@@ -149,6 +151,10 @@ export default function PublicReportsLayer({
             map.removeLayer(layer)
         }
     }, [enabled, layer, map, observationControl, popupOverlay])
+
+    useEffect(() => {
+        controlElement.style.display = hideFilters ? 'none' : ''
+    }, [controlElement, hideFilters])
 
     useEffect(() => {
         if (!enabled) return

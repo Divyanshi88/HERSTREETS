@@ -24,7 +24,7 @@
     border: 1px solid #d7b5d7;
     background: #fffaf2;
     color: #765d70;
-    font-size: 0.62rem;
+    font-size: 0.8125rem;
     font-style: normal;
     font-weight: 800;
     white-space: nowrap;
@@ -34,7 +34,7 @@
     display: block;
     margin-top: 0.25rem;
     color: #765d70;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 800;
 }
 
@@ -73,7 +73,7 @@
 .evidenceDetails .evidenceLabel {
     margin: 0;
     color: #9d2d50;
-    font-size: 0.65rem;
+    font-size: 0.8125rem;
     font-weight: 900;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -86,13 +86,13 @@
 
 .evidenceDetails li {
     margin-top: 0.25rem;
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
 }
 
 .communityScore span {
     color: #9d2d50;
-    font-size: 0.65rem;
+    font-size: 0.8125rem;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -106,14 +106,14 @@
 
 .communityScore p {
     margin: 0.45rem 0 0;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
 }
 
 .communityScore small {
     margin-top: 0.35rem;
     color: #765d70;
-    font-size: 0.65rem;
+    font-size: 0.8125rem;
     line-height: 1.35;
 }
 

@@ -11,13 +11,14 @@ interface ContextMenuProps {
     map: Map
     route: RouteStoreState
     queryPoints: QueryPoint[]
+    onAddObservation?: (coordinate: Coordinate) => void
 }
 
 const overlay = new Overlay({
     autoPan: true,
 })
 
-export default function ContextMenu({ map, route, queryPoints }: ContextMenuProps) {
+export default function ContextMenu({ map, route, queryPoints, onAddObservation }: ContextMenuProps) {
     const [menuCoordinate, setMenuCoordinate] = useState<Coordinate | null>(null)
     const container = useRef<HTMLDivElement | null>(null)
 
@@ -82,6 +83,7 @@ export default function ContextMenu({ map, route, queryPoints }: ContextMenuProp
                     queryPoints={queryPoints}
                     route={route}
                     onSelect={closeContextMenu}
+                    onAddObservation={onAddObservation}
                 />
             )}
         </div>

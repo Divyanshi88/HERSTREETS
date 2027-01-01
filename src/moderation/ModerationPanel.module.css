@@ -43,7 +43,7 @@
 .category {
     margin: 0 0 0.35rem;
     color: #a44565;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 800;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -90,7 +90,7 @@
     color: #713149;
     background: #fff;
     font:
-        750 0.72rem 'Inter',
+        750 0.8125rem 'Inter',
         sans-serif;
     cursor: pointer;
 }
@@ -103,7 +103,7 @@
     flex: 0 0 auto;
     margin: 0;
     color: #7b5967;
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     font-weight: 700;
 }
 .error,
@@ -111,7 +111,7 @@
     margin: 0.8rem 0 0;
     padding: 0.75rem 0.9rem;
     border-left: 3px solid;
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
     font-weight: 700;
 }
 .error {
@@ -194,7 +194,7 @@
     padding: 0.32rem 0.48rem;
     border: 1px solid;
     border-radius: 0.3rem;
-    font-size: 0.62rem;
+    font-size: 0.8125rem;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -231,7 +231,7 @@
     border: 1px solid #d9c4cb;
     color: #66525a;
     background: #f8f4f5;
-    font-size: 0.62rem;
+    font-size: 0.8125rem;
     font-weight: 750;
 }
 .badges .fresh {
@@ -247,7 +247,7 @@
 .location {
     margin: 0.75rem 0 0;
     color: #8a3c59;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
 }
 .location::before {
@@ -272,7 +272,7 @@
 }
 
 .reviewSignals > strong {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
 }
 
 .reviewSignals ul {
@@ -298,14 +298,14 @@
 }
 
 .reviewSignals span {
-    font-size: 0.74rem;
+    font-size: 0.8125rem;
     font-weight: 800;
 }
 
 .reviewSignals small {
     margin-top: 0.1rem;
     color: #765d70;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
 }
 .noComment {
@@ -325,7 +325,7 @@
 }
 .facts dt {
     color: #9d4967;
-    font-size: 0.61rem;
+    font-size: 0.8125rem;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -334,7 +334,7 @@
     margin: 0.22rem 0 0;
     overflow-wrap: anywhere;
     color: #5c414b;
-    font-size: 0.69rem;
+    font-size: 0.8125rem;
     line-height: 1.35;
 }
 .cardActions,
@@ -363,7 +363,7 @@
     padding: 0.62rem 0.75rem;
     border-radius: 0.5rem;
     font:
-        750 0.72rem 'Inter',
+        750 0.8125rem 'Inter',
         sans-serif;
     cursor: pointer;
 }
@@ -397,7 +397,7 @@
 .actionForm p {
     margin: 0 0 0.65rem;
     color: #633044;
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
 }
 .actionForm label {
     display: flex;
@@ -408,7 +408,7 @@
 }
 .actionForm label > span {
     color: #612b42;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 800;
     text-transform: uppercase;
 }
@@ -468,7 +468,7 @@
 .history h4 span {
     color: #846b75;
     font:
-        700 0.6rem 'Inter',
+        700 0.8125rem 'Inter',
         sans-serif;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -476,7 +476,7 @@
 .history > p,
 .history div > p {
     color: #735763;
-    font-size: 0.74rem;
+    font-size: 0.8125rem;
 }
 .history ol {
     display: grid;
@@ -497,24 +497,24 @@
 }
 .history strong {
     color: #6e2944;
-    font-size: 0.76rem;
+    font-size: 0.8125rem;
     text-transform: uppercase;
 }
 .history time {
     color: #846b75;
-    font-size: 0.65rem;
+    font-size: 0.8125rem;
 }
 .history li p {
     margin: 0.3rem 0 0;
     color: #684e58;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
 }
 .history blockquote {
     margin: 0.4rem 0 0;
     padding-left: 0.6rem;
     border-left: 2px solid #dda4b6;
     color: #583c47;
-    font-size: 0.73rem;
+    font-size: 0.8125rem;
     font-style: italic;
     overflow-wrap: anywhere;
 }
