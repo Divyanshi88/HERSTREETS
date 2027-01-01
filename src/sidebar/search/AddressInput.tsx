@@ -14,7 +14,7 @@ import CurrentLocationIcon from './current-location.svg'
 import styles from './AddressInput.module.css'
 import Api, { getApi } from '@/api/Api'
 import { tr } from '@/translation/Translation'
-import { coordinateToText, hitToItem, nominatimHitToItem, textToCoordinate } from '@/Converters'
+import { coordinateToText, hitToItem, textToCoordinate } from '@/Converters'
 import { useMediaQuery } from 'react-responsive'
 import PopUp from '@/sidebar/search/PopUp'
 import PlainButton from '@/PlainButton'
@@ -97,11 +97,19 @@ export default function AddressInput(props: AddressInputProps) {
         ),
     )
 
+    // true if Enter or Tab was pressed before the suggestions for the current text arrived
+    const selectFirstOnArrival = useRef(false)
+
     const [poiSearch] = useState(new ReverseGeocoder(getApi(), props.point, AddressParseResult.handleGeocodingResponse))
 
     // if item is selected we need to clear the autocompletion list
     useEffect(() => {
-        if (props.point.isInitialized) setAutocompleteItems([])
+        if (props.point.isInitialized) {
+            selectFirstOnArrival.current = false
+            geocoder.cancel()
+            setAutocompleteItems([])
+            setSearchState('idle')
+        }
     }, [props.point])
 
     useEffect(() => {
@@ -130,6 +138,7 @@ export default function AddressInput(props: AddressInputProps) {
     const onKeypress = useCallback(
         (event: React.KeyboardEvent<HTMLInputElement>) => {
             if (event.key === 'Escape') {
+                selectFirstOnArrival.current = false
                 setText(origText)
                 searchInput.current!.blur()
                 return
@@ -159,42 +168,49 @@ export default function AddressInput(props: AddressInputProps) {
                     break
                 case 'Enter':
                 case 'Tab':
-                    // try to parse input as coordinate. Otherwise query nominatim
+                    // try to parse input as coordinate. Otherwise use the highlighted suggestion or the first one
                     const coordinate = textToCoordinate(text)
                     if (coordinate) {
                         props.onLocationSelected(text, undefined, coordinate)
+                    } else if (highlightedResult >= 0) {
+                        selectItem(autocompleteItems[highlightedResult])
+                    } else if (searchState === 'loading') {
+                        // the visible items still belong to an earlier text => wait for the matching ones
+                        selectFirstOnArrival.current = true
+                        if (event.key === 'Enter') return
                     } else if (autocompleteItems.length > 0) {
-                        const index = highlightedResult >= 0 ? highlightedResult : 0
-                        const item = autocompleteItems[index]
-                        if (item instanceof POIQueryItem) {
-                            handlePoiSearch(poiSearch, item.result, props.map)
-                            props.onLocationSelected(item.result.text(item.result.poi), undefined, undefined)
-                        } else if (item instanceof RecentLocationItem) {
-                            props.onLocationSelected(item.mainText, item.secondText, item.point)
-                        } else if (highlightedResult < 0 && !props.point.isInitialized) {
-                            // by default use the first result, otherwise the highlighted one
-                            getApi()
-                                .geocode(text, 'nominatim')
-                                .then(result => {
-                                    if (result && result.hits.length > 0) {
-                                        const hit: GeocodingHit = result.hits[0]
-                                        const res = nominatimHitToItem(hit)
-                                        props.onLocationSelected(res.mainText, res.secondText, hit.point)
-                                    } else if (item instanceof GeocodingItem) {
-                                        props.onLocationSelected(item.mainText, item.secondText, item.point)
-                                    }
-                                })
-                                .catch(() => setSearchState('error'))
-                        } else if (item instanceof GeocodingItem) {
-                            props.onLocationSelected(item.mainText, item.secondText, item.point)
-                        }
+                        selectItem(autocompleteItems[0])
+                    } else if (event.key === 'Enter' && !props.point.isInitialized && text.length >= 2) {
+                        // nothing to choose from, e.g. after an error or when returning to the input => search again
+                        selectFirstOnArrival.current = true
+                        geocoder.request(text, biasCoord, getMap().getView().getZoom())
+                        return
                     }
                     if (event.key === 'Enter') focusNextOrBlur()
                     break
             }
         },
-        [autocompleteItems, highlightedResult, text],
+        [autocompleteItems, highlightedResult, text, searchState, props.point],
     )
+
+    const selectItem = (item: AutocompleteItem) => {
+        selectFirstOnArrival.current = false
+        if (item instanceof POIQueryItem) {
+            handlePoiSearch(poiSearch, item.result, props.map)
+            props.onLocationSelected(item.result.text(item.result.poi), undefined, undefined)
+        } else if (item instanceof GeocodingItem || item instanceof RecentLocationItem) {
+            props.onLocationSelected(item.mainText, item.secondText, item.point)
+        }
+    }
+
+    useEffect(() => {
+        if (searchState === 'loading' || !selectFirstOnArrival.current) return
+        selectFirstOnArrival.current = false
+        if (searchState !== 'results') return
+        selectItem(autocompleteItems[0])
+        // after Tab the focus has already moved on
+        if (document.activeElement === searchInput.current) focusNextOrBlur()
+    }, [searchState, autocompleteItems])
 
     const focusNextOrBlur = () => {
         const next = document
@@ -248,6 +264,7 @@ export default function AddressInput(props: AddressInputProps) {
                     autoComplete="off"
                     onChange={e => {
                         const query = e.target.value
+                        selectFirstOnArrival.current = false
                         setText(query)
                         if (query === '') {
                             geocoder.cancel()
@@ -276,8 +293,9 @@ export default function AddressInput(props: AddressInputProps) {
                     }}
                     onBlur={() => {
                         setHasFocus(false)
-                        geocoder.cancel()
                         setAutocompleteItems([])
+                        if (selectFirstOnArrival.current) return // keep the search that Tab is waiting for
+                        geocoder.cancel()
                         setSearchState('idle')
                     }}
                     value={text}
@@ -294,6 +312,8 @@ export default function AddressInput(props: AddressInputProps) {
                         e => e.preventDefault() // prevents that input->onBlur is called when clicking the button (would hide this button and prevent onClick)
                     }
                     onClick={e => {
+                        selectFirstOnArrival.current = false
+                        geocoder.cancel()
                         setText('')
                         props.onChange('')
                         setAutocompleteItems(buildRecentItems(undefined, 5, excludeCoord))
@@ -331,6 +351,7 @@ export default function AddressInput(props: AddressInputProps) {
                             items={autocompleteItems}
                             highlightedItem={autocompleteItems[highlightedResult]}
                             onSelect={item => {
+                                selectFirstOnArrival.current = false
                                 if (item instanceof GeocodingItem) {
                                     setText(item.toText())
                                     props.onLocationSelected(item.mainText, item.secondText, item.point)

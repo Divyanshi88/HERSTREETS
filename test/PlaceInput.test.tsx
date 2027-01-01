@@ -117,6 +117,36 @@ describe('landing page place suggestions', () => {
         expect(onEnterMap).toHaveBeenCalledTimes(1)
     })
 
+    it('chooses the first suggestion on Enter when none is highlighted', async () => {
+        geocode.mockResolvedValue({ hits: [hit('Khan Market', '1'), hit('Khan Market Road', '2')] })
+        type('destination', 'khan market')
+        await settle()
+        press('destination', 'Enter')
+        expect(input('destination').value).toBe('Khan Market')
+        expect(options()).toHaveLength(0)
+        expect(geocode).toHaveBeenCalledTimes(1)
+    })
+
+    it('looks up typed text with the same nearby search as the suggestions', async () => {
+        geocode.mockResolvedValue({ hits: [hit('India Gate', '1', 28.61)] })
+        type('starting-point', 'india gate')
+        await settle()
+        press('starting-point', 'Enter')
+        type('destination', 'khan market')
+        await act(
+            async () =>
+                void container
+                    .querySelector('form')!
+                    .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })),
+        )
+        expect(geocode).toHaveBeenLastCalledWith(
+            'khan market',
+            'default',
+            expect.objectContaining({ point: '28.61,77.2' }),
+        )
+        expect(onEnterMap).toHaveBeenCalledTimes(1)
+    })
+
     it('says so when suggestions fail', async () => {
         geocode.mockRejectedValue(new Error('429'))
         type('starting-point', 'india')

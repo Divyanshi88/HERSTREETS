@@ -2,11 +2,11 @@ import { FormEvent, useState } from 'react'
 import Dispatcher from '@/stores/Dispatcher'
 import { SetQueryPoints } from '@/actions/Actions'
 import { QueryPoint, QueryPointType } from '@/stores/QueryStore'
-import { getApi } from '@/api/Api'
 import AuthStatus from '@/auth/AuthStatus'
 import { DEMO_OBSERVATION_COUNT } from '@/demo/demoObservations'
 import HerStreetLogo from '@/brand/HerStreetLogo'
-import PlaceInput, { PlaceValue } from './PlaceInput'
+import PlaceInput, { PlaceValue, searchPlaces } from './PlaceInput'
+import { Coordinate } from '@/utils'
 import styles from './LandingPage.module.css'
 
 interface LandingPageProps {
@@ -19,11 +19,11 @@ interface LandingPageProps {
 const EMPTY_PLACE: PlaceValue = { text: '', coordinate: null }
 
 /** Uses the chosen suggestion, or looks up the best match when someone typed an address without choosing one. */
-async function resolvePlace({ text, coordinate }: PlaceValue) {
+async function resolvePlace({ text, coordinate }: PlaceValue, near: Coordinate | null) {
     const query = text.trim()
     if (coordinate) return { text: query, coordinate }
-    const hit = (await getApi().geocode(query, 'nominatim')).hits[0]
-    return hit ? { text: hit.name || query, coordinate: hit.point } : null
+    const place = (await searchPlaces(query, near))[0]
+    return place ? { text: place.mainText, coordinate: place.coordinate } : null
 }
 
 export default function LandingPage({ onEnterMap, onShareObservation, onTryDemo, onOpenGuide }: LandingPageProps) {
@@ -43,7 +43,10 @@ export default function LandingPage({ onEnterMap, onShareObservation, onTryDemo,
         setError('')
 
         try {
-            const [startPlace, destinationPlace] = await Promise.all([resolvePlace(start), resolvePlace(destination)])
+            const [startPlace, destinationPlace] = await Promise.all([
+                resolvePlace(start, destination.coordinate),
+                resolvePlace(destination, start.coordinate),
+            ])
 
             if (!startPlace || !destinationPlace) {
                 throw new Error('We could not find a route from those addresses. Please try a broader search.')
