@@ -31,19 +31,15 @@ type MobileSidebarProps = {
 
 export default function ({ query, route, error, encodedValues, drawAreas, map }: MobileSidebarProps) {
     const [showCustomModelBox, setShowCustomModelBox] = useState(false)
-    // the following three elements control, whether the small search view is displayed
-    const isShortScreen = useMediaQuery({ query: '(max-height: 55rem)' })
-    const [isSmallSearchView, setIsSmallSearchView] = useState(isShortScreen && hasResult(route))
+    // the search starts folded so that the map is the first thing people see
+    const [isSmallSearchView, setIsSmallSearchView] = useState(true)
 
     // the following ref, callback and effect minimize the search view if there is any interaction outside the search panel
     const searchContainerRef = useRef<HTMLDivElement>(null)
-    const handleWindowClick = useCallback(
-        (event: Event) => {
-            const clickInside = event.target instanceof Node && searchContainerRef.current?.contains(event.target)
-            if (!clickInside && isShortScreen && hasResult(route)) setIsSmallSearchView(true)
-        },
-        [isShortScreen, route],
-    )
+    const handleWindowClick = useCallback((event: Event) => {
+        const clickInside = event.target instanceof Node && searchContainerRef.current?.contains(event.target)
+        if (!clickInside) setIsSmallSearchView(true)
+    }, [])
     useEffect(() => {
         window.addEventListener('mousedown', handleWindowClick)
         window.addEventListener('touchstart', handleWindowClick)
@@ -53,11 +49,23 @@ export default function ({ query, route, error, encodedValues, drawAreas, map }:
         }
     })
 
+    // make room for a new route, unless somebody is still typing an address or a custom model
+    const isEditing = useRef(false)
+    isEditing.current = showCustomModelBox
+    useEffect(() => {
+        if (hasResult(route) && !isEditing.current && !document.body.dataset.addressSearchOpen)
+            setIsSmallSearchView(true)
+    }, [route.routingResult])
+
     // query results get only the selected path as result list. If we like having just one path on the small layout we can change
     // the store so that it will only fetch a single route on mobile
     return (
         <div className={styles.sidebar}>
-            <div className={styles.background} ref={searchContainerRef}>
+            <div
+                className={isSmallSearchView ? styles.folded : styles.background}
+                data-search-folded={isSmallSearchView}
+                ref={searchContainerRef}
+            >
                 {isSmallSearchView ? (
                     <SmallSearchView
                         selectedProfile={query.routingProfile}
@@ -66,15 +74,6 @@ export default function ({ query, route, error, encodedValues, drawAreas, map }:
                     />
                 ) : (
                     <div className={styles.btnCloseContainer}>
-                        <button
-                            type="button"
-                            className={styles.btnCloseInputs}
-                            aria-label="Collapse route search and travel modes"
-                            aria-expanded="true"
-                            onClick={() => setIsSmallSearchView(true)}
-                        >
-                            <CloseInputsIcon />
-                        </button>
                         <RoutingProfiles
                             routingProfiles={query.profiles}
                             selectedProfile={query.routingProfile}
@@ -93,6 +92,15 @@ export default function ({ query, route, error, encodedValues, drawAreas, map }:
                             />
                         )}
                         <Search points={query.queryPoints} profile={query.routingProfile} map={map} />
+                        <button
+                            type="button"
+                            className={styles.btnCloseInputs}
+                            aria-label="Collapse route search and travel modes"
+                            aria-expanded="true"
+                            onClick={() => setIsSmallSearchView(true)}
+                        >
+                            <CloseInputsIcon />
+                        </button>
                     </div>
                 )}
                 {!error.isDismissed && <ErrorMessage error={error} />}
@@ -110,20 +118,41 @@ export function SmallSearchView(props: { points: QueryPoint[]; selectedProfile: 
     const to = props.points[props.points.length - 1]
     const isSmallHeight = useMediaQuery({ query: '(max-height: 36rem)' })
     const iconElement = React.createElement(findIcon(props.selectedProfile.name))
+    const isEmpty = props.points.every(point => !point.queryText)
 
     return (
         <button
             type="button"
             className={styles.btnOpenContainer}
-            aria-label={`${profileLabel(props.selectedProfile.name)} selected — edit route and modes`}
+            aria-label={
+                isEmpty
+                    ? 'Where are you going? Open route search'
+                    : `${profileLabel(props.selectedProfile.name)} selected — edit route and modes`
+            }
             aria-expanded="false"
             onClick={props.onClick}
         >
             <div className={styles.profile}>{iconElement}</div>
             <div className={styles.mapView}>
-                {!isSmallHeight && <SmallQueryPoint text={from.queryText} color={from.color} position={from.type} />}
-                {!isSmallHeight && <IntermediatePoint points={props.points} />}
-                <SmallQueryPoint text={to.queryText} color={to.color} position={to.type} />
+                {isEmpty ? (
+                    <span className={styles.searchPrompt}>Where are you going?</span>
+                ) : (
+                    <>
+                        {!isSmallHeight && (
+                            <SmallQueryPoint
+                                text={from.queryText || 'Choose a starting point'}
+                                color={from.color}
+                                position={from.type}
+                            />
+                        )}
+                        {!isSmallHeight && <IntermediatePoint points={props.points} />}
+                        <SmallQueryPoint
+                            text={to.queryText || 'Choose a destination'}
+                            color={to.color}
+                            position={to.type}
+                        />
+                    </>
+                )}
             </div>
             <div className={styles.btnOpenInputs}>
                 <OpenInputsIcon />

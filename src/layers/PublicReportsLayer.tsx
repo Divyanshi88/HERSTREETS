@@ -9,6 +9,7 @@ import VectorSource from 'ol/source/Vector'
 import { Circle as CircleStyle, Fill, Stroke, Style, Text } from 'ol/style'
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useMediaQuery } from 'react-responsive'
 import { getMyReportResponse, listPublicReports, respondToReport } from '@/observations/observationService'
 import { PublicReport, ReportResponse } from '@/observations/observationTypes'
 import { modelReportConfidence, summarizeRecentConditions } from '@/observations/reportIntelligence'
@@ -87,6 +88,10 @@ export default function PublicReportsLayer({
     const [selected, setSelected] = useState<PublicReport | null>(null)
     const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
     const [filtersOpen, setFiltersOpen] = useState(false)
+    // On a phone the card would cover the map, so it stays one line until it is opened.
+    const isSmallScreen = useMediaQuery({ query: '(max-width: 56rem)' })
+    const [cardOpen, setCardOpen] = useState(false)
+    const showDetails = !isSmallScreen || cardOpen
     const [categorySlug, setCategorySlug] = useState('')
     const [timeOfDay, setTimeOfDay] = useState<PublicReportTimeFilter>('')
     const [myResponse, setMyResponse] = useState<ReportResponse | null>(null)
@@ -289,6 +294,25 @@ export default function PublicReportsLayer({
         }
     }
 
+    const summary = (
+        <>
+            <span className={styles.motif} aria-hidden="true">
+                ✿
+            </span>
+            <span className={styles.countLabel} aria-live="polite">
+                {loadState === 'loading'
+                    ? `Finding ${demoMode ? 'demo' : 'community'} observations…`
+                    : loadState === 'error'
+                      ? 'Observations unavailable'
+                      : reports.length === 0
+                        ? 'No observations nearby yet'
+                        : activeFilterCount && filteredReports.length === 0
+                          ? 'No observations match'
+                          : countLabel}
+            </span>
+        </>
+    )
+
     return (
         <Fragment>
             {createPortal(
@@ -306,95 +330,103 @@ export default function PublicReportsLayer({
                             </button>
                         </div>
                     ) : null}
-                    <div className={styles.summaryRow}>
-                        <span className={styles.motif} aria-hidden="true">
-                            ✿
-                        </span>
-                        <span className={styles.countLabel} aria-live="polite">
-                            {loadState === 'loading'
-                                ? `Finding ${demoMode ? 'demo' : 'community'} observations…`
-                                : loadState === 'error'
-                                  ? 'Observations unavailable'
-                                  : reports.length === 0
-                                    ? 'No observations nearby yet'
-                                    : activeFilterCount && filteredReports.length === 0
-                                      ? 'No observations match'
-                                      : countLabel}
-                        </span>
-                    </div>
-                    <button
-                        className={styles.filterToggle}
-                        type="button"
-                        aria-expanded={filtersOpen}
-                        aria-controls="community-observation-filter-fields"
-                        onClick={() => setFiltersOpen(open => !open)}
-                    >
-                        <span>Filters{activeFilterCount ? ` · ${activeFilterCount} active` : ''}</span>
-                        <span aria-hidden="true">{filtersOpen ? '−' : '+'}</span>
-                    </button>
-                    {filtersOpen ? (
-                        <div className={styles.filterFields} id="community-observation-filter-fields">
-                            <label>
-                                <span>Category</span>
-                                <select value={categorySlug} onChange={event => setCategorySlug(event.target.value)}>
-                                    <option value="">All categories</option>
-                                    {categoryOptions.map(option => (
-                                        <option value={option.slug} key={option.slug}>
-                                            {option.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
-                            <label>
-                                <span>Time</span>
-                                <select
-                                    value={timeOfDay}
-                                    onChange={event => setTimeOfDay(event.target.value as PublicReportTimeFilter)}
-                                >
-                                    <option value="">Any time</option>
-                                    <option value="morning">Morning</option>
-                                    <option value="afternoon">Afternoon</option>
-                                    <option value="evening">Evening</option>
-                                    <option value="night">Night</option>
-                                </select>
-                            </label>
-                            <div className={styles.conditionsSummary} role="status">
-                                <strong>Recent conditions</strong>
-                                <p>{conditionsSummary}</p>
-                                <p className={styles.trendLine}>
-                                    <span aria-hidden="true">
-                                        {trendAnalysis.direction === 'rising'
-                                            ? '↗'
-                                            : trendAnalysis.direction === 'falling'
-                                              ? '↘'
-                                              : '→'}
-                                    </span>{' '}
-                                    {trendAnalysis.summary}
-                                </p>
-                                <small>Generated from active, approved public observations in this view.</small>
-                            </div>
-                        </div>
-                    ) : null}
-                    <div className={`${styles.footerRow} ${activeFilterCount ? '' : styles.footerRowSingle}`}>
-                        {activeFilterCount ? (
-                            <button className={styles.clearButton} type="button" onClick={clearFilters}>
-                                Clear filters
-                            </button>
-                        ) : null}
+                    {isSmallScreen ? (
                         <button
-                            className={styles.focusButton}
+                            className={styles.summaryRow}
                             type="button"
-                            onClick={() => focusPublicReports(map, pointSource)}
-                            disabled={isFocusDisabled}
-                            aria-label={
-                                isFocusDisabled
-                                    ? 'No matching observations to show on the map'
-                                    : `Show ${countLabel} on the map`
-                            }
+                            aria-expanded={cardOpen}
+                            onClick={() => setCardOpen(open => !open)}
                         >
-                            Show on map <span aria-hidden="true">↗</span>
+                            {summary}
+                            <span className={styles.cardChevron} aria-hidden="true">
+                                {cardOpen ? '−' : '+'}
+                            </span>
                         </button>
-                    </div>
+                    ) : (
+                        <div className={styles.summaryRow}>{summary}</div>
+                    )}
+                    {showDetails ? (
+                        <>
+                            <button
+                                className={styles.filterToggle}
+                                type="button"
+                                aria-expanded={filtersOpen}
+                                aria-controls="community-observation-filter-fields"
+                                onClick={() => setFiltersOpen(open => !open)}
+                            >
+                                <span>Filters{activeFilterCount ? ` · ${activeFilterCount} active` : ''}</span>
+                                <span aria-hidden="true">{filtersOpen ? '−' : '+'}</span>
+                            </button>
+                            {filtersOpen ? (
+                                <div className={styles.filterFields} id="community-observation-filter-fields">
+                                    <label>
+                                        <span>Category</span>
+                                        <select
+                                            value={categorySlug}
+                                            onChange={event => setCategorySlug(event.target.value)}
+                                        >
+                                            <option value="">All categories</option>
+                                            {categoryOptions.map(option => (
+                                                <option value={option.slug} key={option.slug}>
+                                                    {option.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                    <label>
+                                        <span>Time</span>
+                                        <select
+                                            value={timeOfDay}
+                                            onChange={event =>
+                                                setTimeOfDay(event.target.value as PublicReportTimeFilter)
+                                            }
+                                        >
+                                            <option value="">Any time</option>
+                                            <option value="morning">Morning</option>
+                                            <option value="afternoon">Afternoon</option>
+                                            <option value="evening">Evening</option>
+                                            <option value="night">Night</option>
+                                        </select>
+                                    </label>
+                                    <div className={styles.conditionsSummary} role="status">
+                                        <strong>Recent conditions</strong>
+                                        <p>{conditionsSummary}</p>
+                                        <p className={styles.trendLine}>
+                                            <span aria-hidden="true">
+                                                {trendAnalysis.direction === 'rising'
+                                                    ? '↗'
+                                                    : trendAnalysis.direction === 'falling'
+                                                      ? '↘'
+                                                      : '→'}
+                                            </span>{' '}
+                                            {trendAnalysis.summary}
+                                        </p>
+                                        <small>Generated from active, approved public observations in this view.</small>
+                                    </div>
+                                </div>
+                            ) : null}
+                            <div className={`${styles.footerRow} ${activeFilterCount ? '' : styles.footerRowSingle}`}>
+                                {activeFilterCount ? (
+                                    <button className={styles.clearButton} type="button" onClick={clearFilters}>
+                                        Clear filters
+                                    </button>
+                                ) : null}
+                                <button
+                                    className={styles.focusButton}
+                                    type="button"
+                                    onClick={() => focusPublicReports(map, pointSource)}
+                                    disabled={isFocusDisabled}
+                                    aria-label={
+                                        isFocusDisabled
+                                            ? 'No matching observations to show on the map'
+                                            : `Show ${countLabel} on the map`
+                                    }
+                                >
+                                    Show on map <span aria-hidden="true">↗</span>
+                                </button>
+                            </div>
+                        </>
+                    ) : null}
                 </section>,
                 controlElement,
             )}

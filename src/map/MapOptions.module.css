@@ -1,16 +1,23 @@
 .mapOptionsContainer {
-    position: absolute;
+    position: relative;
     z-index: 2;
-    top: 10px;
-    right: 10px;
-    display: flex;
+    min-width: 44px;
+    min-height: 44px;
 }
 
 .options {
+    /* opens over the other map buttons instead of pushing them down */
+    position: absolute;
+    top: 0;
+    right: 0;
     width: 220px;
     display: flex;
     flex-direction: column;
-    margin: 0.5rem;
+    padding: 0.6rem;
+    border: 1px solid #e8a4b8;
+    border-radius: 0.7rem;
+    background: #fffaf7;
+    box-shadow: 0 0.35rem 1rem rgba(61, 24, 40, 0.14);
 }
 
 .option {
@@ -20,14 +27,26 @@
     align-items: center;
 }
 
-.layerButton {
-    margin: 5px !important;
+.mapOptionsContainer .layerButton {
+    box-sizing: border-box;
     width: 44px;
     height: 44px;
+    padding: 9px;
+    border: 1px solid #e8a4b8;
+    border-radius: 0.7rem;
+    background: #fffaf7;
+    box-shadow: 0 0.35rem 1rem rgba(61, 24, 40, 0.14);
+    color: #4c2340;
+    cursor: pointer;
+}
+
+.mapOptionsContainer .layerButton:focus-visible {
+    outline: 3px solid rgba(239, 84, 124, 0.38);
+    outline-offset: 2px;
 }
 
 .layerButton svg {
-    color: gray;
+    display: block;
     height: 100%;
     width: 100%;
 }
