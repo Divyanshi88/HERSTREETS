@@ -11,7 +11,7 @@
 <p align="center">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-4C2340" />
   <img alt="React" src="https://img.shields.io/badge/React-19-EF5B8C" />
-  <img alt="License Apache 2.0" src="https://img.shields.io/badge/license-Apache--2.0-4C2340" />
+  <img alt="License: proprietary, with Apache 2.0 portions" src="https://img.shields.io/badge/license-proprietary%20%2B%20Apache--2.0%20portions-4C2340" />
 </p>
 
 > The README describes the current repository.... Walking-first work from `7e47b99` and this brand refresh are local until they are pushed and the GitHub Pages workflow completes; the live site may temporarily show the previous release.
@@ -164,6 +164,24 @@ supabase: {
 }
 ```
 
+### Create the community database
+
+These migrations are for a **new, empty** Supabase project. The first one stops if HerStreet tables already exist.
+
+1. Create a project in Supabase.
+2. In its SQL editor, run each file in `supabase/migrations/` in filename order.
+3. Under Authentication → URL Configuration, set the site URL to the address HerStreet is served from, including the trailing slash, and add it to the redirect URLs.
+4. Put the project URL and publishable key in `config.js`.
+5. Sign up in HerStreet, then make yourself a moderator in the SQL editor:
+
+```sql
+insert into public.moderators (user_id) select id from auth.users where email = 'you@example.com';
+```
+
+New reports stay private until a moderator approves them. Locations are snapped to a grid of about 200 m before they are saved, and the exact point is never stored.
+
+With Postgres installed locally, `supabase/tests/run.sh` applies every migration to a throwaway database and checks these rules.
+
 Keep GraphHopper or tile-provider keys local and scope them to the minimum required browser permissions. Never place a Supabase service-role key in this repository.
 
 ## Verification
@@ -189,6 +207,6 @@ Next priorities are consent-based non-identifying pilot observations in one defi
 
 ## Open-source foundation and attribution
 
-HerStreet is built on the open-source [GraphHopper Maps](https://github.com/graphhopper/graphhopper-maps) interface and retains its Apache 2.0 foundation. Routing and map views depend on GraphHopper, OpenLayers and OpenStreetMap-derived services; provider attribution remains visible in the application.
+HerStreet is built on the open-source [GraphHopper Maps](https://github.com/graphhopper/graphhopper-maps) interface. Those portions remain under the [Apache License 2.0](./LICENSE-APACHE-2.0.txt); HerStreet’s own additions are proprietary. Routing and map views depend on GraphHopper, OpenLayers and OpenStreetMap-derived services; provider attribution remains visible in the application.
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). HerStreet’s community observation, moderation, explainable-evidence and branded experience are project-specific additions. See [LICENSE.txt](./LICENSE.txt) and existing source notices for full terms.
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). HerStreet’s community observation, moderation, explainable-evidence and branded experience are project-specific additions. See [LICENSE.txt](./LICENSE.txt) and [NOTICE.md](./NOTICE.md) for full terms.
