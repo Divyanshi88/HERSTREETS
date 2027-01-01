@@ -17,8 +17,9 @@ export interface TrendAnalysis {
 }
 
 export interface CommunityRouteScore {
-    score: number
-    label: 'Limited evidence' | 'Mixed evidence' | 'More supporting evidence'
+    /** Null when no observation is near the route: missing evidence is not a low score. */
+    score: number | null
+    label: 'Not enough evidence' | 'Limited evidence' | 'Mixed evidence' | 'More supporting evidence'
     nearbyCount: number
     positiveCount: number
     concernCount: number
@@ -141,14 +142,39 @@ const concernObservations = new Set([
     'waterlogging',
 ])
 
-function distanceMetres(a: Position, latitude: number, longitude: number): number {
-    const radians = (degrees: number) => (degrees * Math.PI) / 180
-    const latitudeDelta = radians(latitude - a[1])
-    const longitudeDelta = radians(longitude - a[0])
-    const h =
-        Math.sin(latitudeDelta / 2) ** 2 +
-        Math.cos(radians(a[1])) * Math.cos(radians(latitude)) * Math.sin(longitudeDelta / 2) ** 2
-    return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h))
+const METRES_PER_DEGREE = (6371000 * Math.PI) / 180
+
+/** Shortest distance from a report to the route line, including the stretches between its stored points. */
+function distanceToRouteMetres(coordinates: Position[], report: PublicReport): number {
+    // Project onto a flat plane centred on the report, which is accurate at the few hundred metres we care about.
+    const metresPerLongitude = METRES_PER_DEGREE * Math.cos((report.latitude * Math.PI) / 180)
+    const project = (point: Position): [number, number] => {
+        const longitudeDelta = ((((point[0] - report.longitude + 180) % 360) + 360) % 360) - 180
+        return [longitudeDelta * metresPerLongitude, (point[1] - report.latitude) * METRES_PER_DEGREE]
+    }
+
+    let [startX, startY] = project(coordinates[0])
+    let closest = Math.hypot(startX, startY)
+    for (let index = 1; index < coordinates.length; index++) {
+        const [endX, endY] = project(coordinates[index])
+        const deltaX = endX - startX
+        const deltaY = endY - startY
+        const lengthSquared = deltaX * deltaX + deltaY * deltaY
+        const along = lengthSquared ? Math.max(0, Math.min(1, -(startX * deltaX + startY * deltaY) / lengthSquared)) : 0
+        closest = Math.min(closest, Math.hypot(startX + along * deltaX, startY + along * deltaY))
+        startX = endX
+        startY = endY
+    }
+    return closest
+}
+
+export function findReportsNearRoute(
+    coordinates: Position[],
+    reports: PublicReport[],
+    maximumDistanceMetres = 250,
+): PublicReport[] {
+    if (coordinates.length === 0) return []
+    return reports.filter(report => distanceToRouteMetres(coordinates, report) <= maximumDistanceMetres)
 }
 
 export function scoreRouteFromCommunityReports(
@@ -158,8 +184,8 @@ export function scoreRouteFromCommunityReports(
 ): CommunityRouteScore {
     if (coordinates.length === 0) {
         return {
-            score: 0,
-            label: 'Limited evidence',
+            score: null,
+            label: 'Not enough evidence',
             nearbyCount: 0,
             positiveCount: 0,
             concernCount: 0,
@@ -167,31 +193,28 @@ export function scoreRouteFromCommunityReports(
         }
     }
 
-    const sampledCoordinates = coordinates.filter(
-        (_, index) => index % Math.max(1, Math.floor(coordinates.length / 150)) === 0,
-    )
-    const nearby = reports.filter(report =>
-        sampledCoordinates.some(
-            point => distanceMetres(point, report.latitude, report.longitude) <= maximumDistanceMetres,
-        ),
-    )
+    const nearby = findReportsNearRoute(coordinates, reports, maximumDistanceMetres)
+    if (nearby.length === 0) {
+        return {
+            score: null,
+            label: 'Not enough evidence',
+            nearbyCount: 0,
+            positiveCount: 0,
+            concernCount: 0,
+            explanation: 'No active community observations are close enough to assess this route yet.',
+        }
+    }
+
     const positive = nearby.filter(report => positiveObservations.has(report.observationSlug))
     const concerns = nearby.filter(report => concernObservations.has(report.observationSlug))
     const evidence = nearby.reduce((total, report) => total + modelReportConfidence(report).score / 100, 0)
     const weightedPositive = positive.reduce((total, report) => total + modelReportConfidence(report).score / 100, 0)
     const weightedConcerns = concerns.reduce((total, report) => total + modelReportConfidence(report).score / 100, 0)
-    const score = nearby.length
-        ? Math.round(
-              Math.max(
-                  10,
-                  Math.min(95, 50 + weightedPositive * 10 - weightedConcerns * 12 + Math.min(12, evidence * 2)),
-              ),
-          )
-        : 25
+    const score = Math.round(
+        Math.max(10, Math.min(95, 50 + weightedPositive * 10 - weightedConcerns * 12 + Math.min(12, evidence * 2))),
+    )
     const label = nearby.length < 2 ? 'Limited evidence' : score >= 68 ? 'More supporting evidence' : 'Mixed evidence'
-    const explanation = nearby.length
-        ? `${nearby.length} active observation${nearby.length === 1 ? '' : 's'} near this route: ${positive.length} supporting and ${concerns.length} concern signal${concerns.length === 1 ? '' : 's'}.`
-        : 'No active community observations are close enough to assess this route yet.'
+    const explanation = `${nearby.length} active observation${nearby.length === 1 ? '' : 's'} near this route: ${positive.length} supporting and ${concerns.length} concern signal${concerns.length === 1 ? '' : 's'}.`
 
     return {
         score,

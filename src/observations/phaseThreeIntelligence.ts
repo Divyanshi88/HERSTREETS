@@ -1,6 +1,6 @@
 import { Position } from 'geojson'
 import { PublicReport } from './observationTypes'
-import { scoreRouteFromCommunityReports } from './phaseTwoIntelligence'
+import { findReportsNearRoute, scoreRouteFromCommunityReports } from './phaseTwoIntelligence'
 
 export const FORBIDDEN_ROUTE_LANGUAGE = ['safe', 'safer', 'unsafe', 'dangerous', 'crime-free'] as const
 
@@ -16,22 +16,6 @@ export interface EvidenceExplanation {
     evidenceCount: number
     provenance: 'demo observations' | 'approved public observations'
     limitation: string
-}
-
-function distanceMetres(point: Position, report: PublicReport): number {
-    const radians = (degrees: number) => (degrees * Math.PI) / 180
-    const latitudeDelta = radians(report.latitude - point[1])
-    const longitudeDelta = radians(report.longitude - point[0])
-    const h =
-        Math.sin(latitudeDelta / 2) ** 2 +
-        Math.cos(radians(point[1])) * Math.cos(radians(report.latitude)) * Math.sin(longitudeDelta / 2) ** 2
-    return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h))
-}
-
-function reportsNearRoute(route: ComparableRoute, reports: PublicReport[], maximumDistanceMetres = 250) {
-    const interval = Math.max(1, Math.floor(route.coordinates.length / 150))
-    const samples = route.coordinates.filter((_, index) => index % interval === 0)
-    return reports.filter(report => samples.some(point => distanceMetres(point, report) <= maximumDistanceMetres))
 }
 
 function sentenceList(values: string[]): string {
@@ -62,22 +46,19 @@ export function explainRouteEvidence(
         }
     }
 
-    const selectedReports = reportsNearRoute(selected, reports)
+    const selectedReports = findReportsNearRoute(selected.coordinates, reports)
     const selectedScore = scoreRouteFromCommunityReports(selected.coordinates, reports)
     const alternatives = routes
         .filter(route => route.id !== selected.id)
-        .map(route => ({
-            route,
-            reports: reportsNearRoute(route, reports),
-            score: scoreRouteFromCommunityReports(route.coordinates, reports),
-        }))
+        .map(route => scoreRouteFromCommunityReports(route.coordinates, reports).score)
+    const scoredAlternatives = alternatives.filter(score => score !== null)
     const categories = Array.from(new Set(selectedReports.map(report => report.observationName))).sort()
     const confirmations = selectedReports.reduce((sum, report) => sum + report.confirmationCount, 0)
     const freshCount = selectedReports.filter(
         report => now.getTime() - new Date(report.observedAt).getTime() <= 24 * 60 * 60 * 1000,
     ).length
 
-    if (selectedReports.length === 0) {
+    if (selectedScore.score === null) {
         return {
             title: 'Very little evidence near this route',
             summary: alternatives.length
@@ -109,11 +90,11 @@ export function explainRouteEvidence(
     let summary: string
     if (!alternatives.length) {
         summary = 'Only one route is available, so there is no route-to-route comparison.'
+    } else if (!scoredAlternatives.length) {
+        summary =
+            'No observations are close enough to the other routes, so their conditions are unknown and cannot be compared.'
     } else {
-        const bestAlternative = alternatives.reduce((best, current) =>
-            current.score.score > best.score.score ? current : best,
-        )
-        const difference = selectedScore.score - bestAlternative.score.score
+        const difference = selectedScore.score - Math.max(...scoredAlternatives)
         summary =
             difference === 0
                 ? 'The selected route and the strongest alternative have the same community-evidence score.'
