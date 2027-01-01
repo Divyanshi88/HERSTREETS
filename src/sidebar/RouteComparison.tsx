@@ -53,7 +53,8 @@ export default function RouteComparison({
                             <strong>{milliSecondsToText(path.time)}</strong>
                             <span>{metersToText(path.distance, settings.showDistanceInMiles)}</span>
                             <span className={styles.evidence}>
-                                {score.label} · {score.score}/100
+                                {score.label}
+                                {score.score === null ? '' : ` · ${score.score}/100`}
                             </span>
                             <small>
                                 {score.nearbyCount} nearby observation{score.nearbyCount === 1 ? '' : 's'}

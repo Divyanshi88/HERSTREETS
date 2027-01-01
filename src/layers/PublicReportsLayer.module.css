@@ -25,7 +25,7 @@
 .kicker {
     margin: 0 0 0.3rem;
     color: #b6365c;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -63,7 +63,7 @@
     color: #795462;
     cursor: pointer;
     font: inherit;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     line-height: 1.2;
 }
@@ -83,7 +83,7 @@
 .responseMessage {
     margin: 0.5rem 0 0;
     color: #9d2d50;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     line-height: 1.35;
 }
 
@@ -94,7 +94,7 @@
     border-radius: 0.6rem;
     background: #f7eef7;
     color: #5d3157;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
 }
 
@@ -127,7 +127,7 @@
 .meta,
 .privacy {
     color: #856774;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
 }
 
 .close {
@@ -174,7 +174,7 @@
     padding: 0.5rem 0.7rem;
     background: #f1e7f2;
     color: #4c2340;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     line-height: 1.25;
 }
 .observationControl .demoBanner button {
@@ -190,7 +190,7 @@
     color: #5d3157;
     white-space: nowrap;
     cursor: pointer;
-    font: 700 0.68rem inherit;
+    font: 700 0.8125rem inherit;
 }
 .demoNotice {
     margin: 0.55rem 0 0;
@@ -198,9 +198,22 @@
     border-left: 3px solid #805078;
     background: #f1e7f2;
     color: #5d3157;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     font-weight: 800;
     line-height: 1.35;
+}
+
+/* OpenLayers sizes every button inside a control, so this has to be more specific. */
+.observationControl .filterCard button {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.observationControl .demoBanner button {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
 }
 
 .summaryRow {
@@ -251,7 +264,7 @@
     background: #fff4f6;
     color: #9d2d50;
     cursor: pointer;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -280,7 +293,7 @@
     display: grid;
     gap: 0.3rem;
     color: #6d4555;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -318,7 +331,7 @@
 
 .conditionsSummary p {
     margin: 0.25rem 0;
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.4;
 }
@@ -332,7 +345,7 @@
 
 .conditionsSummary small {
     color: #7d6679;
-    font-size: 0.62rem;
+    font-size: 0.8125rem;
     line-height: 1.35;
 }
 
@@ -357,7 +370,7 @@
     background: transparent;
     cursor: pointer;
     font: inherit;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     font-weight: 700;
 }
 
@@ -418,7 +431,7 @@
         box-sizing: border-box;
         min-height: 44px;
         padding: 0.25rem 4rem 0.25rem 0.6rem;
-        font-size: 0.64rem;
+        font-size: 0.8125rem;
     }
 
     .observationControl .demoBanner button {
@@ -460,7 +473,7 @@
 
     .countLabel {
         min-width: 0;
-        font-size: 0.8rem;
+        font-size: 0.8125rem;
         overflow-wrap: anywhere;
         white-space: normal;
     }

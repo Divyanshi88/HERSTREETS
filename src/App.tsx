@@ -47,6 +47,7 @@ import Cross from '@/sidebar/times-solid.svg'
 import PlainButton from '@/PlainButton'
 import useAreasLayer from '@/layers/UseAreasLayer'
 import useExternalMVTLayer from '@/layers/UseExternalMVTLayer'
+import ObservationSpotPicker from '@/map/ObservationSpotPicker'
 import LocationButton from '@/map/LocationButton'
 import { SettingsContext } from '@/contexts/SettingsContext'
 import usePOIsLayer from '@/layers/UsePOIsLayer'
@@ -58,6 +59,7 @@ import PublicReportsLayer from '@/layers/PublicReportsLayer'
 import WelcomeGuide, { hasCompletedOnboarding } from '@/onboarding/WelcomeGuide'
 import { PublicReport } from '@/observations/observationTypes'
 import StreetImageDemo from '@/observations/StreetImageDemo'
+import { Coordinate } from '@/utils'
 
 export const POPUP_CONTAINER_ID = 'popup-container'
 export const SIDEBAR_CONTENT_ID = 'sidebar-content'
@@ -75,6 +77,8 @@ export default function App() {
     const [currentLocation, setCurrentLocation] = useState(getCurrentLocationStore().state)
     const [showLanding, setShowLanding] = useState(true)
     const [showObservationDialog, setShowObservationDialog] = useState(false)
+    const [observationSpot, setObservationSpot] = useState<Coordinate | null>(null)
+    const [pickingSpot, setPickingSpot] = useState(false)
     const [passwordRecovery, setPasswordRecovery] = useState(false)
     const [publicReportsRefreshKey, setPublicReportsRefreshKey] = useState(0)
     const [demoMode, setDemoMode] = useState(false)
@@ -90,6 +94,12 @@ export default function App() {
 
     const closeGuide = useCallback(() => setGuideOpen(false), [])
     const handlePublicReportsChange = useCallback((reports: PublicReport[]) => setPublicReports(reports), [])
+    const reportSpot = useCallback((spot: Coordinate) => {
+        setPickingSpot(false)
+        setObservationSpot(spot)
+        setShowObservationDialog(true)
+    }, [])
+    const cancelPicking = useCallback(() => setPickingSpot(false), [])
     const enterDemo = useCallback(() => {
         setPublicReports([])
         setDemoMode(true)
@@ -97,6 +107,8 @@ export default function App() {
     }, [])
     const enterLiveMap = useCallback(() => {
         setPublicReports([])
+        // The layer stays mounted behind the landing page, so it only loads again when asked to.
+        setPublicReportsRefreshKey(value => value + 1)
         setDemoMode(false)
         setShowLanding(false)
     }, [])
@@ -200,7 +212,10 @@ export default function App() {
                         />
                     </div>
                 </div>
-                <div className={`${styles.appWrapper} ${styles.mapMode}`} hidden={showLanding}>
+                <div
+                    className={`${styles.appWrapper} ${styles.mapMode} ${pickingSpot ? styles.pickingSpot : ''}`}
+                    hidden={showLanding}
+                >
                     <>
                         <button
                             type="button"
@@ -208,6 +223,7 @@ export default function App() {
                             onClick={() => {
                                 setPublicReports([])
                                 setDemoMode(false)
+                                setPickingSpot(false)
                                 setShowLanding(true)
                             }}
                         >
@@ -225,10 +241,19 @@ export default function App() {
                             enabled
                             refreshKey={publicReportsRefreshKey}
                             demoMode={demoMode}
+                            hideFilters={pickingSpot}
                             onExitDemo={exitDemo}
                             onReportsChange={handlePublicReportsChange}
                         />
-                        <ContextMenu map={map} route={route} queryPoints={query.queryPoints} />
+                        <ContextMenu
+                            map={map}
+                            route={route}
+                            queryPoints={query.queryPoints}
+                            onAddObservation={demoMode ? undefined : reportSpot}
+                        />
+                        {pickingSpot ? (
+                            <ObservationSpotPicker map={map} onPick={reportSpot} onCancel={cancelPicking} />
+                        ) : null}
                         {isSmallScreen ? (
                             <SmallScreenLayout
                                 query={query}
@@ -272,10 +297,12 @@ export default function App() {
                 </div>
                 <ObservationDialog
                     open={showObservationDialog}
+                    initialLocation={observationSpot}
                     passwordRecovery={passwordRecovery}
                     onSubmitted={() => setPublicReportsRefreshKey(value => value + 1)}
                     onClose={() => {
                         setShowObservationDialog(false)
+                        setObservationSpot(null)
                         setPasswordRecovery(false)
                     }}
                 />
@@ -289,7 +316,19 @@ export default function App() {
                             >
                                 <span aria-hidden="true">✦</span> Image demo
                             </button>
-                        ) : null}
+                        ) : (
+                            // Hidden in the demo so nobody files a real report against fictional places.
+                            <button
+                                type="button"
+                                className={styles.addObservationButton}
+                                aria-label="Add observation"
+                                aria-pressed={pickingSpot}
+                                onClick={() => setPickingSpot(picking => !picking)}
+                            >
+                                <span aria-hidden="true">+</span> Add
+                                {isSmallScreen ? '' : ' observation'}
+                            </button>
+                        )}
                         <button type="button" className={styles.guideButton} onClick={() => setGuideOpen(true)}>
                             <span aria-hidden="true">?</span> Guide
                         </button>

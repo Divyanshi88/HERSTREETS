@@ -16,6 +16,7 @@
 .header {
     min-height: 5.5rem;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
@@ -44,6 +45,7 @@
     gap: clamp(0.85rem, 2vw, 2.2rem);
     flex-shrink: 1;
     min-width: 0;
+    margin-left: auto;
 }
 .mobileNav {
     display: none;
@@ -79,8 +81,7 @@
 .navButton:focus-visible,
 .primaryButton:focus-visible,
 .compareButton:focus-visible,
-.demoButton:focus-visible,
-.field input:focus-visible {
+.demoButton:focus-visible {
     outline: 3px solid rgba(239, 85, 127, 0.32);
     outline-offset: 3px;
 }
@@ -97,9 +98,9 @@
 .eyebrow {
     margin: 0 0 1rem;
     color: #502536;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 800;
-    letter-spacing: 0.25em;
+    letter-spacing: 0.18em;
 }
 .headline {
     margin: 0;
@@ -132,6 +133,7 @@
     box-shadow: 0 12px 30px rgba(95, 38, 68, 0.08);
 }
 .field {
+    position: relative;
     min-width: 0;
     display: grid;
     grid-template-columns: 2rem 1fr;
@@ -167,6 +169,56 @@
     overflow: hidden;
     text-overflow: clip;
     white-space: nowrap;
+}
+.field:focus-within {
+    outline: 3px solid rgba(239, 91, 131, 0.3);
+    outline-offset: -1px;
+}
+.suggestions {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 0.3rem);
+    right: 0;
+    left: 0;
+    overflow: hidden;
+    border: 1px solid #efb1c1;
+    border-radius: 0.65rem;
+    background: #fffdfb;
+    box-shadow: 0 0.9rem 2rem rgba(95, 38, 68, 0.2);
+    color: #351221;
+    font-family: 'Inter', sans-serif;
+}
+.suggestions ul {
+    margin: 0;
+    padding: 0.3rem;
+    list-style: none;
+}
+.suggestions li {
+    display: grid;
+    align-content: center;
+    gap: 0.1rem;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0.45rem 0.7rem;
+    border-radius: 0.45rem;
+    cursor: pointer;
+}
+.suggestions li:hover,
+.suggestions li[aria-selected='true'] {
+    background: #fde8ee;
+}
+.suggestions strong {
+    font-size: 0.95rem;
+}
+.suggestions li span,
+.suggestions p {
+    color: #704052;
+    font-size: 0.85rem;
+    line-height: 1.35;
+}
+.suggestions p {
+    margin: 0;
+    padding: 0.8rem 1rem;
 }
 .compareButton {
     width: 100%;
@@ -206,7 +258,7 @@
     font-size: 1.1rem;
 }
 .demoButton small {
-    font-size: 0.76rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.35;
     color: #795462;
@@ -215,13 +267,13 @@
     margin: 0.55rem 0 0;
     color: #704052;
     text-align: center;
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
 }
 .errorText {
     margin: 0.5rem 0 0;
     color: #a72d4d;
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
     font-weight: 700;
 }
 .srOnly {
@@ -268,7 +320,7 @@
     border-radius: 999px;
     color: #8b4c62;
     background: rgba(255, 250, 246, 0.9);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.35;
     font-weight: 800;
     letter-spacing: 0.11em;
@@ -374,14 +426,14 @@
 }
 .travelTime span {
     font:
-        600 0.8rem 'Inter',
+        600 0.8125rem 'Inter',
         sans-serif;
 }
 .confidenceRow {
     display: flex;
     gap: 0.4rem;
     margin-bottom: 0.75rem;
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
 }
 .confidenceRow strong {
     color: #ed547d;
@@ -398,7 +450,7 @@
     border: 1px solid #efa9bb;
     border-radius: 0.55rem;
     color: #5a253b;
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
 }
 .preferenceSection {
     margin-top: 0.6rem;
@@ -459,12 +511,59 @@
 .preferenceCard p {
     margin: 0;
     color: #4e3b43;
-    font-size: 0.76rem;
+    font-size: 0.8125rem;
     line-height: 1.45;
+}
+.storySection {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+    margin-top: 2rem;
+    padding: clamp(2.5rem, 6vw, 5rem) 4.8rem;
+    background: #351221;
+    color: #fdeef1;
+}
+.storySection + .preferenceSection {
+    margin-top: 0;
+}
+.storyKicker {
+    margin: 0 0 1rem;
+    color: #f9a8bd;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+}
+.storySection h2 {
+    margin: 0;
+    max-width: 12ch;
+    color: #fffaf7;
+    font:
+        600 clamp(2.6rem, 4.4vw, 4.2rem) / 1 'Cormorant Garamond',
+        Georgia,
+        serif;
+    letter-spacing: -0.02em;
+}
+.storySection em {
+    color: #f9a8bd;
+}
+.storyText {
+    max-width: 36rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+}
+.storyText p {
+    margin: 0 0 1rem;
+}
+.storyText .storySignature {
+    margin: 1.5rem 0 0;
+    color: #f9a8bd;
+    font-weight: 700;
 }
 @media (max-width: 1100px) {
     .header,
     .heroGrid,
+    .storySection,
     .preferenceSection {
         padding-left: 2rem;
         padding-right: 2rem;
@@ -514,6 +613,11 @@
     }
     .previewPanel {
         min-height: 31rem;
+    }
+    .storySection {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        padding-inline: 1.25rem;
     }
     .preferenceSection {
         padding: 1rem 1.25rem 1.5rem;
@@ -617,7 +721,7 @@
         order: 3;
         width: 100%;
         padding: 0.7rem 0.8rem;
-        font-size: 0.78rem;
+        font-size: 0.8125rem;
     }
     .nav > :not(button):not(details) {
         grid-column: 1 / -1;

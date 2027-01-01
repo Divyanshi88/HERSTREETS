@@ -6,6 +6,7 @@ import { getApi } from '@/api/Api'
 import AuthStatus from '@/auth/AuthStatus'
 import { DEMO_OBSERVATION_COUNT } from '@/demo/demoObservations'
 import HerStreetLogo from '@/brand/HerStreetLogo'
+import PlaceInput, { PlaceValue } from './PlaceInput'
 import styles from './LandingPage.module.css'
 
 interface LandingPageProps {
@@ -15,18 +16,25 @@ interface LandingPageProps {
     onOpenGuide: () => void
 }
 
+const EMPTY_PLACE: PlaceValue = { text: '', coordinate: null }
+
+/** Uses the chosen suggestion, or looks up the best match when someone typed an address without choosing one. */
+async function resolvePlace({ text, coordinate }: PlaceValue) {
+    const query = text.trim()
+    if (coordinate) return { text: query, coordinate }
+    const hit = (await getApi().geocode(query, 'nominatim')).hits[0]
+    return hit ? { text: hit.name || query, coordinate: hit.point } : null
+}
+
 export default function LandingPage({ onEnterMap, onShareObservation, onTryDemo, onOpenGuide }: LandingPageProps) {
-    const [start, setStart] = useState('')
-    const [destination, setDestination] = useState('')
+    const [start, setStart] = useState<PlaceValue>(EMPTY_PLACE)
+    const [destination, setDestination] = useState<PlaceValue>(EMPTY_PLACE)
     const [error, setError] = useState('')
     const [isSubmitting, setSubmitting] = useState(false)
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
-        const trimmedStart = start.trim()
-        const trimmedDestination = destination.trim()
-
-        if (!trimmedStart || !trimmedDestination) {
+        if (!start.text.trim() || !destination.text.trim()) {
             setError('Please share a starting point and a destination to compare routes.')
             return
         }
@@ -35,31 +43,25 @@ export default function LandingPage({ onEnterMap, onShareObservation, onTryDemo,
         setError('')
 
         try {
-            const [startResult, destinationResult] = await Promise.all([
-                getApi().geocode(trimmedStart, 'nominatim'),
-                getApi().geocode(trimmedDestination, 'nominatim'),
-            ])
+            const [startPlace, destinationPlace] = await Promise.all([resolvePlace(start), resolvePlace(destination)])
 
-            const startHit = startResult.hits[0]
-            const destinationHit = destinationResult.hits[0]
-
-            if (!startHit || !destinationHit) {
+            if (!startPlace || !destinationPlace) {
                 throw new Error('We could not find a route from those addresses. Please try a broader search.')
             }
 
             const points: QueryPoint[] = [
                 {
                     id: 0,
-                    coordinate: startHit.point,
-                    queryText: startHit.name || trimmedStart,
+                    coordinate: startPlace.coordinate,
+                    queryText: startPlace.text,
                     isInitialized: true,
                     color: '#f26698',
                     type: QueryPointType.From,
                 },
                 {
                     id: 1,
-                    coordinate: destinationHit.point,
-                    queryText: destinationHit.name || trimmedDestination,
+                    coordinate: destinationPlace.coordinate,
+                    queryText: destinationPlace.text,
                     isInitialized: true,
                     color: '#4c2340',
                     type: QueryPointType.To,
@@ -133,34 +135,26 @@ export default function LandingPage({ onEnterMap, onShareObservation, onTryDemo,
                         </p>
 
                         <form className={styles.searchCard} onSubmit={handleSubmit}>
-                            <label className={styles.field}>
-                                <span className={styles.fieldIcon} aria-hidden="true">
-                                    ◎
-                                </span>
-                                <span className={styles.srOnly}>Starting point</span>
-                                <input
-                                    name="starting-point"
-                                    value={start}
-                                    onChange={event => setStart(event.target.value)}
-                                    placeholder="Enter a starting point"
-                                    autoComplete="off"
-                                    aria-describedby="location-privacy-note"
-                                />
-                            </label>
-                            <label className={styles.field}>
-                                <span className={styles.fieldIcon} aria-hidden="true">
-                                    ●
-                                </span>
-                                <span className={styles.srOnly}>Destination</span>
-                                <input
-                                    name="destination"
-                                    value={destination}
-                                    onChange={event => setDestination(event.target.value)}
-                                    placeholder="Where are you going?"
-                                    autoComplete="off"
-                                    aria-describedby="location-privacy-note"
-                                />
-                            </label>
+                            <PlaceInput
+                                label="Starting point"
+                                name="starting-point"
+                                icon="◎"
+                                placeholder="Enter a starting point"
+                                value={start}
+                                onChange={setStart}
+                                near={destination.coordinate}
+                                describedBy="location-privacy-note"
+                            />
+                            <PlaceInput
+                                label="Destination"
+                                name="destination"
+                                icon="●"
+                                placeholder="Where are you going?"
+                                value={destination}
+                                onChange={setDestination}
+                                near={start.coordinate}
+                                describedBy="location-privacy-note"
+                            />
                             <button className={styles.compareButton} type="submit" disabled={isSubmitting}>
                                 {isSubmitting ? 'Comparing routes…' : 'Compare routes ✦'}
                             </button>
@@ -228,6 +222,29 @@ export default function LandingPage({ onEnterMap, onShareObservation, onTryDemo,
                         </div>
                     </aside>
                 </main>
+
+                <section className={styles.storySection} aria-labelledby="story-title">
+                    <div>
+                        <p className={styles.storyKicker}>WHY HERSTREET EXISTS</p>
+                        <h2 id="story-title">
+                            “She was okay” was <em>luck</em>, not a system.
+                        </h2>
+                    </div>
+                    <div className={styles.storyText}>
+                        <p>
+                            Twenty years ago, my mum was travelling alone from Ambala to Delhi for work. Her train was
+                            delayed, then delayed again. By the time she reached her stop, it was past midnight and her
+                            phone had been dead for hours.
+                        </p>
+                        <p>She walked home alone, in the dark, with no way to tell anyone where she was.</p>
+                        <p>
+                            I grew up on that story. Today there is GPS in every pocket, but directions still can’t tell
+                            you whether a street is lit, or whether anyone else is around at that hour. So I built
+                            HerStreet, where people pass on what they notice to whoever walks there next.
+                        </p>
+                        <p className={styles.storySignature}>Divyanshi, creator of HerStreet</p>
+                    </div>
+                </section>
 
                 <section className={styles.preferenceSection} id="how-it-works">
                     <div className={styles.sectionHeading}>

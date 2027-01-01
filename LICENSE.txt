@@ -5,3 +5,7 @@ PROPRIETARY AND CONFIDENTIAL
 This source code and software, including all design assets, logic, algorithms, and documentation, are the exclusive proprietary property of the Copyright Holder.
 
 Unauthorized copying, cloning, distribution, modification, reverse engineering, or public display of this project or any portion thereof, via any medium, is strictly prohibited without explicit written permission from the copyright owner.
+
+THIRD-PARTY PORTIONS
+
+This project includes modified source code from GraphHopper Maps, Copyright 2020 - 2022 GraphHopper GmbH. Those portions are not covered by the restrictions above. They remain licensed under the Apache License, Version 2.0, reproduced in LICENSE-APACHE-2.0.txt.

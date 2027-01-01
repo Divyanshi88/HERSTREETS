@@ -79,11 +79,24 @@ export default class MapActionReceiver implements ActionReceiver {
     }
 }
 
+let pendingFit: (() => void) | undefined
+
 function fitBounds(map: Map, bbox: Bbox, isSmallScreen: boolean, mapSize?: number[]) {
+    if (pendingFit) map.un('change:size', pendingFit)
+    pendingFit = undefined
+
+    const size = mapSize ? mapSize : map.getSize()
+    if (!size || !size[0] || !size[1]) {
+        // The map has no size while the landing page covers it, and fitting to nothing leaves it blank. Fit once shown.
+        pendingFit = () => fitBounds(map, bbox, isSmallScreen)
+        map.once('change:size', pendingFit)
+        return
+    }
+
     const sw = fromLonLat([bbox[0], bbox[1]])
     const ne = fromLonLat([bbox[2], bbox[3]])
     map.getView().fit([sw[0], sw[1], ne[0], ne[1]], {
-        size: mapSize ? mapSize : map.getSize(),
+        size,
         padding: isSmallScreen ? [200, 16, 32, 16] : [100, 100, 200, 500],
     })
 }

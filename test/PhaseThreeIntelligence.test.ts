@@ -32,10 +32,11 @@ describe('Phase 3 evidence explanations', () => {
         const result = explainRouteEvidence(
             'selected',
             [route('selected'), route('other', 0.02)],
-            [report()],
+            [report(), report({ id: 'report-2', observationSlug: 'dim-lighting', latitude: 28.62, longitude: 77.22 })],
             'demo',
             new Date('2026-08-24T08:00:00Z'),
         )
+        expect(result.summary).toContain('selected route scores')
         expect(result.summary).toContain('points higher')
         expect(result.reasons.join(' ')).toContain('Well-lit stretch')
         expect(result.evidenceCount).toBe(1)
@@ -48,6 +49,15 @@ describe('Phase 3 evidence explanations', () => {
         expect(explainRouteEvidence('one', [route('one'), route('two')], [], 'community').evidenceCount).toBe(0)
         const tied = explainRouteEvidence('one', [route('one'), route('two')], [report()], 'demo')
         expect(tied.summary).toContain('same community-evidence score')
+    })
+
+    it('does not rank a route against alternatives that have no evidence', () => {
+        const concern = report({ observationSlug: 'dim-lighting', observationName: 'Dim lighting' })
+        const routes = [route('known'), route('unknown', 0.02)]
+        const known = explainRouteEvidence('known', routes, [concern], 'demo')
+        expect(known.summary).toContain('cannot be compared')
+        expect(known.summary).not.toContain('points')
+        expect(explainRouteEvidence('unknown', routes, [concern], 'demo').summary).not.toContain('points')
     })
 
     it('is deterministic, reports live provenance, and never leaks comments or coordinates', () => {

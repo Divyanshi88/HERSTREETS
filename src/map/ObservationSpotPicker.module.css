@@ -1,0 +1,68 @@
+.picker {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* The tip of the pin, not its middle, marks the map centre. */
+.pin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2.25rem;
+    transform: translate(-50%, -100%);
+    filter: drop-shadow(0 3px 4px rgba(61, 24, 40, 0.35));
+}
+
+.bar {
+    position: absolute;
+    top: calc(50% + 1.25rem);
+    left: 50%;
+    box-sizing: border-box;
+    width: min(20rem, calc(100% - 1.5rem));
+    padding: 0.8rem;
+    transform: translateX(-50%);
+    border: 1px solid #e8a4b8;
+    border-radius: 0.9rem;
+    background: #fffaf7;
+    box-shadow: 0 0.6rem 1.5rem rgba(61, 24, 40, 0.22);
+    color: #4c2340;
+    font-family: 'Inter', sans-serif;
+    pointer-events: auto;
+}
+
+.bar p {
+    margin: 0 0 0.65rem;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.bar div {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 0.5rem;
+}
+
+.bar button {
+    min-height: 44px;
+    border: 1px solid #e8a4b8;
+    border-radius: 0.65rem;
+    background: #fff;
+    color: #4c2340;
+    cursor: pointer;
+    font:
+        700 0.88rem 'Inter',
+        sans-serif;
+}
+
+.bar .confirm {
+    border-color: #542c4c;
+    background: #542c4c;
+    color: #fffaf7;
+}
+
+.bar button:focus-visible {
+    outline: 3px solid rgba(239, 84, 124, 0.45);
+    outline-offset: 2px;
+}

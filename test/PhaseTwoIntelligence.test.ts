@@ -66,4 +66,32 @@ describe('Phase 2 explainable intelligence', () => {
         expect(result.explanation).toContain('supporting')
         expect(result.explanation.toLowerCase()).not.toContain('safe')
     })
+
+    it('gives no score to a route without nearby evidence', () => {
+        const far = report({ latitude: 29 })
+        for (const reports of [[], [far]]) {
+            expect(scoreRouteFromCommunityReports([[77.2, 28.6]], reports)).toMatchObject({
+                score: null,
+                label: 'Not enough evidence',
+                nearbyCount: 0,
+            })
+        }
+        expect(scoreRouteFromCommunityReports([], [report()]).score).toBeNull()
+    })
+
+    it('measures distance to the route line, not only to its stored points', () => {
+        // A straight street of roughly 2 km, stored as just its two ends.
+        const street = [
+            [77.19, 28.6],
+            [77.21, 28.6],
+        ]
+        const metresNorth = (metres: number) => 28.6 + metres / 111195
+        const nearbyCount = (latitude: number, longitude = 77.2) =>
+            scoreRouteFromCommunityReports(street, [report({ latitude, longitude })]).nearbyCount
+        expect(nearbyCount(28.6)).toBe(1)
+        expect(nearbyCount(metresNorth(240))).toBe(1)
+        expect(nearbyCount(metresNorth(260))).toBe(0)
+        // About 490 m beyond the end of the street.
+        expect(nearbyCount(28.6, 77.215)).toBe(0)
+    })
 })

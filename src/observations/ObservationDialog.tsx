@@ -4,6 +4,7 @@ import { listPublicReports, listReportOptions, respondToReport, submitReport } f
 import { DuplicateMatch, findDuplicateReports, suggestReportClassification } from './reportIntelligence'
 import { ReportCategory } from './observationTypes'
 import { getAuthRedirectUrl } from '@/auth/authRedirect'
+import { Coordinate } from '@/utils'
 import styles from './ObservationDialog.module.css'
 
 interface ObservationDialogProps {
@@ -11,6 +12,8 @@ interface ObservationDialogProps {
     onClose: () => void
     onSubmitted?: () => void
     passwordRecovery?: boolean
+    /** A spot already chosen on the map. */
+    initialLocation?: Coordinate | null
 }
 
 interface LocationValue {
@@ -34,6 +37,7 @@ export default function ObservationDialog({
     onClose,
     onSubmitted,
     passwordRecovery = false,
+    initialLocation = null,
 }: ObservationDialogProps) {
     const [categories, setCategories] = useState<ReportCategory[]>([])
     const [categoryId, setCategoryId] = useState('')
@@ -41,6 +45,7 @@ export default function ObservationDialog({
     const [comment, setComment] = useState('')
     const [publicLocationLabel, setPublicLocationLabel] = useState('')
     const [location, setLocation] = useState<LocationValue | null>(null)
+    const [locationFromMap, setLocationFromMap] = useState(false)
     const [locationLoading, setLocationLoading] = useState(false)
     const [authenticated, setAuthenticated] = useState(false)
     const [authLoading, setAuthLoading] = useState(true)
@@ -64,6 +69,21 @@ export default function ObservationDialog({
         () => suggestReportClassification(`${publicLocationLabel} ${comment}`, categories),
         [categories, comment, publicLocationLabel],
     )
+
+    useEffect(() => {
+        if (!open) return
+        // The dialog stays mounted, so never carry a previous place or a finished report into a new one.
+        setLocation(initialLocation ? { latitude: initialLocation.lat, longitude: initialLocation.lng } : null)
+        setLocationFromMap(Boolean(initialLocation))
+        setError('')
+        if (submitted) {
+            setSubmitted(false)
+            setCategoryId('')
+            setValueId('')
+            setComment('')
+            setPublicLocationLabel('')
+        }
+    }, [open, initialLocation])
 
     useEffect(() => {
         if (!open || !location || !valueId) {
@@ -150,6 +170,7 @@ export default function ObservationDialog({
         navigator.geolocation.getCurrentPosition(
             position => {
                 setLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude })
+                setLocationFromMap(false)
                 setLocationLoading(false)
             },
             () => {
@@ -330,8 +351,8 @@ export default function ObservationDialog({
                         <p className={styles.kicker}>COMMUNITY ACCOUNT</p>
                         <h2 id="observation-title">Sign in before sharing.</h2>
                         <p>
-                            Your database requires an account so reports can be moderated and abuse can be limited. Your
-                            identity is not included in public report results.
+                            Reports need an account so they can be moderated and abuse can be limited. Your identity is
+                            not included in public report results.
                         </p>
                         <label>
                             <span>Email</span>
@@ -389,7 +410,7 @@ export default function ObservationDialog({
                         <header className={styles.heading}>
                             <p className={styles.kicker}>COMMUNITY NOTE · 01</p>
                             <h2 id="observation-title">Share what the street feels like.</h2>
-                            <p>Choose the closest match from the categories maintained in your HerStreet database.</p>
+                            <p>Choose the closest match for what you noticed.</p>
                         </header>
 
                         <fieldset className={styles.fieldset}>
@@ -446,11 +467,21 @@ export default function ObservationDialog({
                             </label>
                             <div className={styles.locationCard}>
                                 <div>
-                                    <strong>{location ? 'Location added' : 'Add location'}</strong>
-                                    <p>The submission RPC creates the public-safe location.</p>
+                                    <strong>
+                                        {location
+                                            ? locationFromMap
+                                                ? 'Map spot added'
+                                                : 'Location added'
+                                            : 'Add location'}
+                                    </strong>
+                                    <p>Only an approximate area is shown publicly.</p>
                                 </div>
                                 <button type="button" onClick={requestLocation} disabled={locationLoading}>
-                                    {locationLoading ? 'Locating…' : location ? 'Update' : 'Use my location'}
+                                    {locationLoading
+                                        ? 'Locating…'
+                                        : location && !locationFromMap
+                                          ? 'Update'
+                                          : 'Use my location'}
                                 </button>
                             </div>
                         </div>

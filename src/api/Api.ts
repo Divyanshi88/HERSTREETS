@@ -103,7 +103,6 @@ export class ApiImpl implements Api {
         // routing makes not much sense between areas and it is unclear if the center is on a road
         url.searchParams.append('osm_tag', '!place:county')
         url.searchParams.append('osm_tag', '!boundary')
-        url.searchParams.append('osm_tag', '!historic')
         // display no results for tourist info signs
         url.searchParams.append('osm_tag', '!information')
 

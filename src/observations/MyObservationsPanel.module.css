@@ -37,7 +37,7 @@
 }
 .optionsWarning p {
     margin: 0;
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
 }
 .optionsWarning button {
@@ -49,7 +49,7 @@
     color: #6d431f;
     background: #fffaf1;
     font:
-        700 0.72rem 'Inter',
+        700 0.8125rem 'Inter',
         sans-serif;
     cursor: pointer;
 }
@@ -81,7 +81,7 @@
 .category {
     margin: 0 0 0.35rem;
     color: #a44565;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 800;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -106,7 +106,7 @@
     margin: 1rem 0 0;
     padding: 0.75rem 0.9rem;
     border-left: 3px solid;
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
     font-weight: 700;
 }
 .error {
@@ -180,7 +180,7 @@
 .reportHeading time {
     flex: 0 0 auto;
     color: #82616e;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
 }
 .badges {
     display: flex;
@@ -194,7 +194,7 @@
     border-radius: 0.3rem;
     color: #7b304c;
     background: #fff1f4;
-    font-size: 0.62rem;
+    font-size: 0.8125rem;
     font-weight: 800;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -222,7 +222,7 @@
 .location {
     margin: 0.8rem 0 0;
     color: #8a3c59;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
 }
 .location::before {
@@ -247,7 +247,7 @@
 .reportFooter p {
     margin: 0;
     color: #795966;
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
 }
 .actions,
 .formActions {
@@ -267,7 +267,7 @@
     padding: 0.65rem 0.8rem;
     border-radius: 0.55rem;
     font:
-        700 0.75rem 'Inter',
+        700 0.8125rem 'Inter',
         sans-serif;
     cursor: pointer;
 }
@@ -293,7 +293,7 @@
 }
 .readOnly {
     color: #89727a;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -307,7 +307,7 @@
 .confirmation p {
     margin: 0 0 0.65rem;
     color: #67404e;
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
 }
 .confirmation strong {
@@ -333,7 +333,7 @@
 .fieldGrid span,
 .commentField > span {
     color: #612b42;
-    font-size: 0.69rem;
+    font-size: 0.8125rem;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -380,7 +380,7 @@
 .locationNote {
     margin: 0.55rem 0 0.8rem;
     color: #856571;
-    font-size: 0.69rem;
+    font-size: 0.8125rem;
 }
 .formActions {
     padding-top: 0.75rem;

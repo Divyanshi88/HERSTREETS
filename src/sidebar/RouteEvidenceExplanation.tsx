@@ -38,7 +38,8 @@ export default function RouteEvidenceExplanation({
                     <span>Community route evidence</span>
                     <b className={styles.selectedRouteCue}>{selectedRouteLabel}</b>
                     <strong>
-                        {score.label} · {score.score}/100
+                        {score.label}
+                        {score.score === null ? '' : ` · ${score.score}/100`}
                     </strong>
                 </div>
                 <em>{explanation.evidenceCount} nearby</em>
