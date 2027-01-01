@@ -22,6 +22,14 @@ interface Suggestion {
     coordinate: Coordinate
 }
 
+/** The one search behind the suggestions and the lookup of typed text, so both agree on the best match. */
+export async function searchPlaces(query: string, near?: Coordinate | null) {
+    const options: Record<string, string> = near
+        ? { point: coordinateToText(near), location_bias_scale: '0.5', zoom: '12' }
+        : {}
+    return toSuggestions((await getApi().geocode(query, 'default', options)).hits)
+}
+
 function toSuggestions(hits: GeocodingHit[]): Suggestion[] {
     const seen = new Set<string>()
     const suggestions: Suggestion[] = []
@@ -76,12 +84,9 @@ export default function PlaceInput({
         setStatus('loading')
         const timer = window.setTimeout(async () => {
             try {
-                const options: Record<string, string> = nearText
-                    ? { point: nearText, location_bias_scale: '0.5', zoom: '12' }
-                    : {}
-                const result = await getApi().geocode(query, 'default', options)
+                const places = await searchPlaces(query, near)
                 if (!active) return
-                setSuggestions(toSuggestions(result.hits))
+                setSuggestions(places)
                 setStatus('ready')
             } catch {
                 if (active) setStatus('error')
@@ -111,9 +116,9 @@ export default function PlaceInput({
                 const next = current + step
                 return next >= suggestions.length ? -1 : next < -1 ? suggestions.length - 1 : next
             })
-        } else if (event.key === 'Enter' && open && suggestions[highlighted]) {
+        } else if (event.key === 'Enter' && open && suggestions.length) {
             event.preventDefault()
-            choose(suggestions[highlighted])
+            choose(suggestions[Math.max(highlighted, 0)])
         }
     }
 
