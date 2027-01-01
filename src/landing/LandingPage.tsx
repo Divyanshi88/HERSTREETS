@@ -223,6 +223,29 @@ export default function LandingPage({ onEnterMap, onShareObservation, onTryDemo,
                     </aside>
                 </main>
 
+                <section className={styles.storySection} aria-labelledby="story-title">
+                    <div>
+                        <p className={styles.storyKicker}>WHY HERSTREET EXISTS</p>
+                        <h2 id="story-title">
+                            “She was okay” was <em>luck</em>, not a system.
+                        </h2>
+                    </div>
+                    <div className={styles.storyText}>
+                        <p>
+                            Twenty years ago, my mum was travelling alone from Ambala to Delhi for work. Her train was
+                            delayed, then delayed again. By the time she reached her stop, it was past midnight and her
+                            phone had been dead for hours.
+                        </p>
+                        <p>She walked home alone, in the dark, with no way to tell anyone where she was.</p>
+                        <p>
+                            I grew up on that story. Today there is GPS in every pocket, but directions still can’t tell
+                            you whether a street is lit, or whether anyone else is around at that hour. So I built
+                            HerStreet, where people pass on what they notice to whoever walks there next.
+                        </p>
+                        <p className={styles.storySignature}>Divyanshi, creator of HerStreet</p>
+                    </div>
+                </section>
+
                 <section className={styles.preferenceSection} id="how-it-works">
                     <div className={styles.sectionHeading}>
                         <h2>✦ Choose what matters to you ✦</h2>

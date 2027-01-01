@@ -512,9 +512,56 @@
     font-size: 0.8125rem;
     line-height: 1.45;
 }
+.storySection {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+    margin-top: 2rem;
+    padding: clamp(2.5rem, 6vw, 5rem) 4.8rem;
+    background: #351221;
+    color: #fdeef1;
+}
+.storySection + .preferenceSection {
+    margin-top: 0;
+}
+.storyKicker {
+    margin: 0 0 1rem;
+    color: #f9a8bd;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+}
+.storySection h2 {
+    margin: 0;
+    max-width: 12ch;
+    color: #fffaf7;
+    font:
+        600 clamp(2.6rem, 4.4vw, 4.2rem) / 1 'Cormorant Garamond',
+        Georgia,
+        serif;
+    letter-spacing: -0.02em;
+}
+.storySection em {
+    color: #f9a8bd;
+}
+.storyText {
+    max-width: 36rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+}
+.storyText p {
+    margin: 0 0 1rem;
+}
+.storyText .storySignature {
+    margin: 1.5rem 0 0;
+    color: #f9a8bd;
+    font-weight: 700;
+}
 @media (max-width: 1100px) {
     .header,
     .heroGrid,
+    .storySection,
     .preferenceSection {
         padding-left: 2rem;
         padding-right: 2rem;
@@ -564,6 +611,11 @@
     }
     .previewPanel {
         min-height: 31rem;
+    }
+    .storySection {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        padding-inline: 1.25rem;
     }
     .preferenceSection {
         padding: 1rem 1.25rem 1.5rem;
