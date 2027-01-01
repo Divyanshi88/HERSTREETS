@@ -7,6 +7,10 @@ import { defaults as defaultInteractions } from 'ol/interaction'
 import { MouseWheelZoom } from 'ol/interaction'
 import styles from '@/map/Map.module.css'
 
+// HerStreet starts in Delhi, so the map opens there unless the URL already has points to show.
+export const START_CENTER = { lat: 28.6139, lng: 77.209 }
+export const START_ZOOM = 12
+
 let map: Map | undefined
 
 export function createMap(): Map {
@@ -14,8 +18,8 @@ export function createMap(): Map {
         view: new View({
             enableRotation: false,
             multiWorld: false,
-            center: fromLonLat([10, 10]),
-            zoom: 2,
+            center: fromLonLat([START_CENTER.lng, START_CENTER.lat]),
+            zoom: START_ZOOM,
         }),
         interactions: defaultInteractions({
             mouseWheelZoom: false,
