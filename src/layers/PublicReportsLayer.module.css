@@ -270,7 +270,9 @@
     text-transform: uppercase;
 }
 
-.observationControl .filterToggle {
+.observationControl .filterCard .filterToggle {
+    display: flex;
+    padding: 0.46rem 0.75rem;
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
@@ -384,6 +386,10 @@
     white-space: nowrap;
 }
 
+.observationControl .focusButton {
+    padding: 0.38rem 0.65rem;
+}
+
 .clearButton {
     justify-self: start;
     color: #795462;
@@ -412,25 +418,51 @@
 }
 
 @media (max-width: 56rem) {
+    /* Sits above the map credit and leaves the zoom buttons on the right free. */
     .observationControl {
         top: auto;
-        bottom: 5.25rem;
-        right: 0.5rem;
+        bottom: 2rem;
         left: 0.5rem;
         box-sizing: border-box;
         width: auto;
-        max-width: none;
+        max-width: min(24rem, calc(100% - 4.75rem));
     }
 
     .filterCard {
         width: 100%;
         max-width: 100%;
+        max-height: 45vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .observationControl .filterCard button.summaryRow {
+        display: flex;
+        box-sizing: border-box;
+        width: 100%;
+        height: auto;
+        min-height: 44px;
+        margin: 0;
+        padding: 0.3rem 0.7rem 0.3rem 0.45rem;
+        border: 0;
+        border-radius: 0;
+        background: #fffaf7;
+        color: #3d1828;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .cardChevron {
+        margin-left: auto;
+        padding-left: 0.6rem;
+        color: #9d2d50;
+        font-size: 1.1rem;
     }
 
     .demoBanner {
         box-sizing: border-box;
         min-height: 44px;
-        padding: 0.25rem 4rem 0.25rem 0.6rem;
+        padding: 0.25rem 0.6rem;
         font-size: 0.8125rem;
     }
 
@@ -439,22 +471,11 @@
         padding: 0.25rem 0.45rem;
     }
 
-    .demoCard .summaryRow {
-        padding-top: 0.35rem;
-        padding-bottom: 0.3rem;
-    }
-
     .demoCard .footerRow {
         min-height: 44px;
         padding: 0.2rem 0.55rem;
         border-top: 1px solid #f2ccd7;
         background: #fffaf7;
-    }
-
-    .filterCard:has(.filterFields) {
-        max-height: 45vh;
-        overflow-x: hidden;
-        overflow-y: auto;
     }
 
     .filterFields label,

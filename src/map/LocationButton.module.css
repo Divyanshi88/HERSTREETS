@@ -1,18 +1,23 @@
 .locationOnOff {
-    position: absolute;
-    right: 10px;
-    top: 62px;
-    background-color: red;
-
-    padding: 4px;
+    box-sizing: border-box;
     width: 44px;
     height: 44px;
-    border: 0;
+    padding: 9px;
+    border: 1px solid #e8a4b8;
+    border-radius: 0.7rem;
+    background: #fffaf7;
+    box-shadow: 0 0.35rem 1rem rgba(61, 24, 40, 0.14);
+    color: #4c2340;
     cursor: pointer;
 }
 
+.locationOnOff:focus-visible {
+    outline: 3px solid rgba(239, 84, 124, 0.38);
+    outline-offset: 2px;
+}
+
 .locationOnOff svg {
-    color: gray;
+    display: block;
     width: 100%;
     height: 100%;
 }

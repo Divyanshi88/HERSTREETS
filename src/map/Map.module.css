@@ -5,14 +5,42 @@
 .mapContainer {
     height: 100%;
     width: 100%;
+    background: #f2ece6; /* seen while the map is loading */
 }
 
 .customZoom {
-    right: 17px;
-    top: 165px;
+    right: 0.5rem;
+    top: 14rem; /* below the layer, location and path buttons */
+    display: grid;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #e8a4b8;
+    border-radius: 0.7rem;
+    background: #fffaf7;
+    box-shadow: 0 0.35rem 1rem rgba(61, 24, 40, 0.14);
 }
 
-@media (max-width: 44rem) {
+/* OpenLayers styles these buttons too, so this has to be more specific. */
+.customZoom:global(.ol-control) button {
+    width: 42px;
+    height: 44px;
+    margin: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #4c2340;
+    font-size: 1.35rem;
+}
+
+.customZoom:global(.ol-control) button + button {
+    border-top: 1px solid #f2ccd7;
+}
+
+.customZoom:global(.ol-control) button:focus-visible {
+    outline: 3px solid rgba(239, 84, 124, 0.38);
+    outline-offset: -3px;
+}
+
+@media (max-width: 56rem) {
     .customZoom {
         top: unset;
         bottom: 0.5em;
@@ -43,7 +71,7 @@
     display: none;
 }
 
-@media (max-width: 44rem) {
+@media (max-width: 56rem) {
     .customAttribution {
         right: auto;
         left: 0;

@@ -143,31 +143,33 @@
     flex-direction: column;
     align-items: flex-end;
     gap: 0.5rem;
-    padding: 0.5rem;
+    padding: 4rem 0.5rem 0.5rem; /* clears the Add and Guide buttons */
+    pointer-events: none;
 }
 
-.onMapRightSide > div {
-    cursor: pointer !important;
-}
-
-.onMapRightSide > div {
-    background-color: white;
-    border-radius: 0.5rem;
-    box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.1);
+.onMapRightSide > * {
+    pointer-events: auto;
 }
 
 .inclineButton {
-    position: relative;
-    right: auto;
-    top: auto;
+    box-sizing: border-box;
     width: 44px;
     height: 44px;
-    padding: 4px;
+    padding: 9px;
+    border: 1px solid #e8a4b8;
+    border-radius: 0.7rem;
+    background: #fffaf7;
+    box-shadow: 0 0.35rem 1rem rgba(61, 24, 40, 0.14);
+    color: #4c2340;
+    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    border: 0;
+}
+
+.inclineButton:focus-visible {
+    outline: 3px solid rgba(239, 84, 124, 0.38);
+    outline-offset: 2px;
 }
 
 .inclineButton svg {
@@ -242,12 +244,6 @@
     grid-column: 1 / span 1;
     justify-self: end;
     z-index: 4;
-}
-
-.onMapRightSide > div {
-    background-color: white;
-    border-radius: 0.5rem;
-    box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.1);
 }
 
 .smallScreenFooter {
@@ -342,6 +338,12 @@
         background: #fff;
     }
 
+    /* Folded, the search floats on the map instead of blocking a white strip of it. */
+    .smallScreenSidebar:has([data-search-folded='true']) {
+        background: transparent;
+        pointer-events: none;
+    }
+
     .smallScreenMapOptions .onMapRightSide {
         padding-top: 0.65rem;
         padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
@@ -411,14 +413,6 @@
     min-height: 44px;
 }
 
-.mapMode .customZoom :global(button) {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    box-sizing: border-box;
-}
-
 @media (max-height: 36rem) and (max-width: 56rem) {
     .smallScreenFooter {
         max-height: min(40vh, 14rem);
@@ -476,6 +470,10 @@
     .pickingSpot .smallScreenSidebar,
     .pickingSpot .smallScreenFooter {
         display: none;
+    }
+
+    .pickingSpot .smallScreenMapOptions {
+        margin-top: 3.35rem;
     }
 
     .returnLandingButton {

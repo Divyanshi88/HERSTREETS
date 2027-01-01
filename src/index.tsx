@@ -81,7 +81,7 @@ Dispatcher.register(getPOIsStore())
 Dispatcher.register(getCurrentLocationStore())
 
 // register map action receiver
-const smallScreenMediaQuery = window.matchMedia('(max-width: 44rem)')
+const smallScreenMediaQuery = window.matchMedia('(max-width: 56rem)')
 const mapActionReceiver = new MapActionReceiver(getMap(), routeStore, () => smallScreenMediaQuery.matches)
 Dispatcher.register(mapActionReceiver)
 

@@ -48,7 +48,7 @@ export default function AddressInput(props: AddressInputProps) {
 
     // keep track of focus and toggle fullscreen display on small screens
     const [hasFocus, setHasFocus] = useState(false)
-    const isSmallScreen = useMediaQuery({ query: '(max-width: 44rem)' })
+    const isSmallScreen = useMediaQuery({ query: '(max-width: 56rem)' })
 
     useEffect(() => {
         if (!hasFocus || !isSmallScreen) return
