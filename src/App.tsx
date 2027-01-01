@@ -107,6 +107,8 @@ export default function App() {
     }, [])
     const enterLiveMap = useCallback(() => {
         setPublicReports([])
+        // The layer stays mounted behind the landing page, so it only loads again when asked to.
+        setPublicReportsRefreshKey(value => value + 1)
         setDemoMode(false)
         setShowLanding(false)
     }, [])
