@@ -59,7 +59,8 @@ export default class MapActionReceiver implements ActionReceiver {
                 widerBBox[1] -= 0.0005
                 widerBBox[3] += 0.0005
             }
-            if (action.zoom) fitBounds(this.map, widerBBox, isSmallScreen)
+            // on a phone the results open below the map after this and shrink it, so keep the route in view
+            if (action.zoom) fitBounds(this.map, widerBBox, isSmallScreen, undefined, isSmallScreen)
         } else if (action instanceof SetSelectedPath) {
             // Forcing to change bounds is ugly if zoomed in and for alternatives. See #437
             // fitBounds(this.map, action.path.bbox!, isSmallScreen)
@@ -79,25 +80,56 @@ export default class MapActionReceiver implements ActionReceiver {
     }
 }
 
-let pendingFit: (() => void) | undefined
+let stopWaitingForSize: (() => void) | undefined
 
-function fitBounds(map: Map, bbox: Bbox, isSmallScreen: boolean, mapSize?: number[]) {
-    if (pendingFit) map.un('change:size', pendingFit)
-    pendingFit = undefined
-
-    const size = mapSize ? mapSize : map.getSize()
-    if (!size || !size[0] || !size[1]) {
-        // The map has no size while the landing page covers it, and fitting to nothing leaves it blank. Fit once shown.
-        pendingFit = () => fitBounds(map, bbox, isSmallScreen)
-        map.once('change:size', pendingFit)
-        return
-    }
+/** With keepInView the area is fitted again whenever the map changes size, until somebody moves the map. */
+function fitBounds(map: Map, bbox: Bbox, isSmallScreen: boolean, mapSize?: number[], keepInView = false) {
+    stopWaitingForSize?.()
+    stopWaitingForSize = undefined
 
     const sw = fromLonLat([bbox[0], bbox[1]])
     const ne = fromLonLat([bbox[2], bbox[3]])
-    map.getView().fit([sw[0], sw[1], ne[0], ne[1]], {
-        size,
-        // on a phone this keeps a route clear of the folded search, the map buttons and the observations line
-        padding: isSmallScreen ? [165, 72, 96, 16] : [100, 100, 200, 500],
-    })
+    const fit = (size: number[]) =>
+        map.getView().fit([sw[0], sw[1], ne[0], ne[1]], {
+            size,
+            // on a phone this keeps a route clear of the folded search, the map buttons and the observations line
+            padding: isSmallScreen ? [165, 72, 96, 16] : [100, 100, 200, 500],
+        })
+
+    // The map has no size while the landing page covers it, and fitting to nothing leaves it blank. Fit once shown.
+    const size = mapSize ? mapSize : map.getSize()
+    const isShown = hasArea(size)
+    if (isShown) fit(size)
+    if (isShown && !keepInView) return
+
+    let fitted = isShown ? getPosition(map) : undefined
+    const onSizeChange = () => {
+        const newSize = map.getSize()
+        if (!hasArea(newSize)) return
+        const wasMoved = fitted !== undefined && isElsewhere(fitted, getPosition(map))
+        if (!wasMoved) fit(newSize)
+        if (wasMoved || !keepInView) map.un('change:size', onSizeChange)
+        else fitted = getPosition(map)
+    }
+    map.on('change:size', onSizeChange)
+    stopWaitingForSize = () => map.un('change:size', onSizeChange)
+}
+
+function hasArea(size: number[] | undefined): size is number[] {
+    return !!size && size[0] > 0 && size[1] > 0
+}
+
+interface MapPosition {
+    center: number[]
+    resolution: number
+}
+
+function getPosition(map: Map): MapPosition {
+    return { center: map.getView().getCenter()!, resolution: map.getView().getResolution()! }
+}
+
+function isElsewhere(a: MapPosition, b: MapPosition) {
+    // less than a pixel is rounding, not somebody moving the map
+    const pixels = Math.hypot(a.center[0] - b.center[0], a.center[1] - b.center[1]) / a.resolution
+    return pixels > 1 || Math.abs(a.resolution / b.resolution - 1) > 0.001
 }
